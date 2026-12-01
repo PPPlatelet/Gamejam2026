@@ -163,6 +163,8 @@ const ICON_COMMAND := preload("res://assets/ui/icon_command.png")
 @export var spear_bonus_range := 0.0
 ## 是否启用士气系统（第二关关掉，第三关打开）
 @export var morale_enabled := true
+## 字幕里 time 触发的时间缩放：按 900 秒剧本写的关卡设 <1 压缩
+@export var story_time_scale := 1.0
 ## 每个单位阵亡扣的士气
 @export var morale_start := 50.0
 @export var morale_loss_per_unit := 12.0
@@ -2212,9 +2214,8 @@ func _story_condition(when: Dictionary) -> bool:
 		"start":
 			return true
 		"time":
-			# 比赛时长改短时，字幕时间点按比例提前，避免后段台词播不到
 			var raw := float(when.get("seconds", when.get("second", 0.0)))
-			return _elapsed >= raw * (match_seconds / 900.0)
+			return _elapsed >= raw * story_time_scale
 		"spawn":
 			return _spawned_total >= int(when.get("count", 1))
 		"kills":

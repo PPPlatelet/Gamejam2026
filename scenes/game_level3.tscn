@@ -13,6 +13,7 @@ unit_line_of_sight = false
 spear_bonus_attack = 8.0
 spear_bonus_range = 1.0
 morale_enabled = true
+story_time_scale = 1.0
 win_needs_morale = true
 morale_win_threshold = 60.0
 morale_start = 55.0

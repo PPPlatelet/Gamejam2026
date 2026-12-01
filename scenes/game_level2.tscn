@@ -13,6 +13,7 @@ unit_line_of_sight = false
 spear_bonus_attack = 6.0
 spear_bonus_range = 1.0
 morale_enabled = false
+story_time_scale = 0.8
 enemy_art_style = "land"
 match_seconds = 720.0
 supply_freeze_time = 540.0
