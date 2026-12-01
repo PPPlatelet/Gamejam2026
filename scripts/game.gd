@@ -170,6 +170,11 @@ const ICON_COMMAND := preload("res://assets/ui/icon_command.png")
 @export var morale_per_kill := 2.0
 ## 士气自然恢复（点/秒），0 = 不恢复
 @export var morale_regen := 0.0
+## 每个敌人攻上判定格扣的士气
+@export var morale_loss_per_reach := 0.0
+## 士气每秒向 morale_center 回落的量（越高越难维持高士气）
+@export var morale_drift := 0.0
+@export var morale_center := 50.0
 ## 自然恢复的上限
 @export var morale_regen_cap := 70.0
 ## 通关是否要求士气达到阈值（第三关）
@@ -426,6 +431,7 @@ func _process(delta: float) -> void:
 	_update_resource_labels()
 	_apply_morale()
 	_apply_morale_regen(delta)
+	_apply_morale_drift(delta)
 	if not sandbox_mode:
 		_update_leak_cells()
 		_update_siege(delta)
@@ -1482,6 +1488,16 @@ func _update_breakthrough(delta: float) -> void:
 			enemy.resume_route(path, board)
 
 
+## 士气回落：高于中心值就往下掉，低于中心值往上爬。
+func _apply_morale_drift(delta: float) -> void:
+	if not morale_enabled or morale_drift <= 0.0:
+		return
+	if _morale > morale_center:
+		_morale = maxf(morale_center, _morale - morale_drift * delta)
+	elif _morale < morale_center:
+		_morale = minf(morale_center, _morale + morale_drift * delta)
+
+
 ## 士气自然恢复：慢慢回到 morale_regen_cap。
 func _apply_morale_regen(delta: float) -> void:
 	if not morale_enabled or morale_regen <= 0.0:
@@ -2347,6 +2363,8 @@ func _on_enemy_reached(enemy) -> void:
 	if enemy.hold_position:
 		# 在城墙下砸墙，不算攻上船坞
 		return
+	if morale_enabled and morale_loss_per_reach > 0.0:
+		_morale = clampf(_morale - morale_loss_per_reach, 0.0, MORALE_MAX)
 	# 只有真的走到基地格附近才算攻城；追人路线走完但人没了，就重新往基地走
 	var cell := board.world_to_cell(enemy.position)
 	var base := _nearest_base_cell(cell)
