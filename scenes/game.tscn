@@ -1,0 +1,86 @@
+[gd_scene format=3 uid="uid://cv2udc5ystaku"]
+
+[ext_resource type="Script" uid="uid://b72ax6uj700i" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Script" uid="uid://cj830v5srbo0n" path="res://scripts/hex_board_view.gd" id="2_view"]
+[ext_resource type="Texture2D" uid="uid://byyewolgr4hv4" path="res://assets/The_Lands/fog_land.png" id="3_bg"]
+[ext_resource type="Texture2D" uid="uid://crfmxxo2xj28j" path="res://assets/ui/bottom_bar.png" id="4_bar"]
+
+[node name="Game" type="Node2D" unique_id=1368943268]
+script = ExtResource("1_game")
+show_paths_by_default = true
+allow_full_block = true
+build_on_spawn = true
+free_cells = Array[Vector2i]([Vector2i(1, 7), Vector2i(5, 8)])
+obstacle_count = 5
+
+[node name="Backdrop" type="CanvasLayer" parent="." unique_id=751829865]
+layer = -1
+
+[node name="Background" type="TextureRect" parent="Backdrop" unique_id=703059378]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_bg")
+expand_mode = 1
+
+[node name="BoardView" type="Node2D" parent="." unique_id=1923733881]
+texture_filter = 4
+script = ExtResource("2_view")
+
+[node name="PlaceUI" type="CanvasLayer" parent="." unique_id=1428545200]
+layer = 15
+
+[node name="Buttons" type="HBoxContainer" parent="PlaceUI" unique_id=292898039]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 88.0
+offset_top = -92.0
+offset_right = 360.0
+offset_bottom = -14.0
+grow_vertical = 0
+theme_override_constants/separation = 10
+
+[node name="Resources" type="HBoxContainer" parent="PlaceUI" unique_id=37849598]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -150.0
+offset_right = 180.0
+offset_bottom = -84.0
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="ScreenEdge" type="CanvasLayer" parent="." unique_id=1211011537]
+layer = 200
+
+[node name="Cover" type="ColorRect" parent="ScreenEdge" unique_id=1101144315]
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BottomBar" type="CanvasLayer" parent="." unique_id=1126598153]
+layer = 10
+
+[node name="InkStrip" type="TextureRect" parent="BottomBar" unique_id=565219892]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -96.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("4_bar")
+expand_mode = 1

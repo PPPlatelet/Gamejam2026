@@ -1,0 +1,17 @@
+# Godot 导入缓存与中间产物
+.godot/
+build/
+备份/
+*.exe
+
+# 编辑器/系统
+.DS_Store
+Thumbs.db
+*.tmp
+tools/_*
+tools/_*.gd
+tools/_*.gd.uid
+
+# 临时截图
+*.import.bak
+*.pck
