@@ -727,4 +727,262 @@ const LINES := [
 		"cooldown": 30.0,
 		"text": "城门撑不住了！补兵！",
 	},
+
+	# ================================================================
+	# 补录·组间旁白：填各组之间的静默期，每段 2 句。
+	# ================================================================
+	# 1:45 入城之后、北门之前
+	{
+		"id": "l2_gap_01",
+		"when": {"type": "time", "seconds": 105.0},
+		"at": "0.15, 0.46",
+		"seconds": 4.5,
+		"text": "老周：七条船的木板，都拆下来堵门了。",
+	},
+	{
+		"id": "l2_gap_02",
+		"when": {"type": "time", "seconds": 105.0},
+		"at": "0.76, 0.70",
+		"seconds": 4.5,
+		"text": "阿六：门轴我上过油，撞不开。",
+	},
+	# 2:55 北门之后、看路之前
+	{
+		"id": "l2_gap_03",
+		"when": {"type": "time", "seconds": 175.0},
+		"at": "0.24, 0.72",
+		"seconds": 4.5,
+		"text": "阿满：长矛顶住了！它们真绕了！",
+	},
+	{
+		"id": "l2_gap_04",
+		"when": {"type": "time", "seconds": 175.0},
+		"at": "0.50, 0.16",
+		"seconds": 4.5,
+		"text": "王叔杲：绕一步，我伲就多一息。",
+	},
+	# 3:35 看路之后、东门之前
+	{
+		"id": "l2_gap_05",
+		"when": {"type": "time", "seconds": 245.0},
+		"at": "0.50, 0.10",
+		"seconds": 5.0,
+		"text": "路弯一寸，火枪就多装一发。",
+	},
+	{
+		"id": "l2_gap_06",
+		"when": {"type": "time", "seconds": 245.0},
+		"at": "0.85, 0.46",
+		"seconds": 4.5,
+		"text": "陈氏：墙头的石头，我搬了一上午。",
+	},
+	# 4:45 东门之后、错缝之前
+	{
+		"id": "l2_gap_07",
+		"when": {"type": "time", "seconds": 315.0},
+		"at": "0.15, 0.46",
+		"seconds": 4.5,
+		"text": "老周：两边的旗都立着，撑得住。",
+	},
+	{
+		"id": "l2_gap_08",
+		"when": {"type": "time", "seconds": 315.0},
+		"at": "0.50, 0.16",
+		"seconds": 4.5,
+		"text": "王叔杲：撑不住的时候，再想取舍。",
+	},
+	# 5:55 错缝之后、断粮之前
+	{
+		"id": "l2_gap_09",
+		"when": {"type": "time", "seconds": 455.0},
+		"at": "0.76, 0.70",
+		"seconds": 4.5,
+		"text": "阿六：我砌了一辈子墙，最怕齐缝。",
+	},
+	{
+		"id": "l2_gap_10",
+		"when": {"type": "time", "seconds": 455.0},
+		"at": "0.24, 0.72",
+		"seconds": 4.5,
+		"text": "阿满：兵也是一样，莫摆成一条线。",
+	},
+	# 7:35 引敌之后、西墙之前
+	{
+		"id": "l2_gap_11",
+		"when": {"type": "time", "seconds": 525.0},
+		"at": "0.15, 0.46",
+		"seconds": 4.5,
+		"text": "老周：黄的进来了，火炮瞄好了。",
+	},
+	{
+		"id": "l2_gap_12",
+		"when": {"type": "time", "seconds": 525.0},
+		"at": "0.50, 0.10",
+		"seconds": 5.0,
+		"text": "放它进来，是让它走一条更长的死路。",
+	},
+	# 9:45 上墙之后、弃门之前
+	{
+		"id": "l2_gap_13",
+		"when": {"type": "time", "seconds": 585.0},
+		"at": "0.85, 0.46",
+		"seconds": 4.5,
+		"text": "陈氏：石头传到我手里，还是烫的。",
+	},
+	{
+		"id": "l2_gap_14",
+		"when": {"type": "time", "seconds": 585.0},
+		"at": "0.50, 0.16",
+		"seconds": 4.5,
+		"text": "王叔杲：烫就对了，说明还没停。",
+	},
+	# 11:20 弃门之后、破门之前
+	{
+		"id": "l2_gap_15",
+		"when": {"type": "time", "seconds": 680.0},
+		"at": "0.15, 0.46",
+		"seconds": 4.5,
+		"text": "老周：东门那边，没声了。",
+	},
+	{
+		"id": "l2_gap_16",
+		"when": {"type": "time", "seconds": 680.0},
+		"at": "0.50, 0.16",
+		"seconds": 4.5,
+		"text": "王叔杲：没声就没声。守住北门，等潮。",
+	},
+	# 12:30 破门之后、潮退之前
+	{
+		"id": "l2_gap_17",
+		"when": {"type": "time", "seconds": 750.0},
+		"at": "0.24, 0.72",
+		"seconds": 4.5,
+		"text": "阿满：它们进来了，走到巷子里了！",
+	},
+	{
+		"id": "l2_gap_18",
+		"when": {"type": "time", "seconds": 750.0},
+		"at": "0.50, 0.10",
+		"seconds": 5.0,
+		"text": "巷子窄，路长，正好一个一个收拾。",
+	},
+
+	# ---------------------------------------------------------------- 战斗事件：里程碑（once，播一次）
+	{
+		"id": "l2_ev_kill3",
+		"when": {"type": "kills", "count": 3},
+		"at": "0.24, 0.72",
+		"seconds": 4.0,
+		"text": "阿满：放倒一个！",
+	},
+	{
+		"id": "l2_ev_kill10",
+		"when": {"type": "kills", "count": 10},
+		"at": "0.15, 0.46",
+		"seconds": 4.0,
+		"text": "老周：路还是通的，它们过不来。",
+	},
+	{
+		"id": "l2_ev_kill20",
+		"when": {"type": "kills", "count": 20},
+		"at": "0.50, 0.16",
+		"seconds": 4.0,
+		"text": "王叔杲：就是这样，让它们一路挨打。",
+	},
+	{
+		"id": "l2_ev_kill35",
+		"when": {"type": "kills", "count": 35},
+		"at": "0.76, 0.70",
+		"seconds": 4.0,
+		"text": "阿六：我那道墙，没白砌。",
+	},
+	{
+		"id": "l2_ev_reach1",
+		"when": {"type": "reached", "count": 1},
+		"at": "0.15, 0.46",
+		"seconds": 4.0,
+		"text": "老周：城门被摸到了！快补！",
+	},
+	{
+		"id": "l2_ev_reach3",
+		"when": {"type": "reached", "count": 3},
+		"at": "0.50, 0.16",
+		"seconds": 4.0,
+		"text": "王叔杲：门要开了，堵住！",
+	},
+	{
+		"id": "l2_ev_spawn6",
+		"when": {"type": "spawn", "count": 6},
+		"at": "0.24, 0.72",
+		"seconds": 4.0,
+		"text": "阿满：北门又来一批！",
+	},
+	{
+		"id": "l2_ev_spawn18",
+		"when": {"type": "spawn", "count": 18},
+		"at": "0.15, 0.46",
+		"seconds": 4.0,
+		"text": "老周：两边一起来了，撑住。",
+	},
+	{
+		"id": "l2_ev_lost3",
+		"when": {"type": "unit_died", "count": 3},
+		"at": "0.50, 0.16",
+		"seconds": 4.0,
+		"text": "王叔杲：墙塌一段，补上！",
+	},
+	{
+		"id": "l2_ev_lost8",
+		"when": {"type": "unit_died", "count": 8},
+		"at": "0.15, 0.46",
+		"seconds": 4.0,
+		"text": "老周：人手不够了！",
+	},
+
+	# ---------------------------------------------------------------- 战斗事件：状态告警（反复触发，带冷却）
+	{
+		"id": "l2_ev_hp15",
+		"when": {"type": "base_hp", "below": 15},
+		"where": "top",
+		"seconds": 3.5,
+		"once": false,
+		"cooldown": 25.0,
+		"text": "城门吃紧，把兵往门口收。",
+	},
+	{
+		"id": "l2_ev_morale35",
+		"when": {"type": "morale", "below": 35},
+		"at": "0.15, 0.46",
+		"seconds": 3.5,
+		"once": false,
+		"cooldown": 30.0,
+		"text": "老周：人心要散！稳住阵脚！",
+	},
+	{
+		"id": "l2_ev_morale78",
+		"when": {"type": "morale", "above": 78},
+		"at": "0.50, 0.16",
+		"seconds": 3.5,
+		"once": false,
+		"cooldown": 30.0,
+		"text": "王叔杲：好！就这样堵，莫让路通了。",
+	},
+	{
+		"id": "l2_ev_supply12",
+		"when": {"type": "supplies", "count": 12.0},
+		"at": "0.85, 0.46",
+		"seconds": 3.5,
+		"once": false,
+		"cooldown": 60.0,
+		"text": "陈氏：粮还够，墙头的石头也够。",
+	},
+	{
+		"id": "l2_ev_units10",
+		"when": {"type": "units", "count": 10},
+		"at": "0.15, 0.46",
+		"seconds": 3.5,
+		"once": false,
+		"cooldown": 40.0,
+		"text": "老周：兵摆太密，路反而短了。",
+	},
 ]

@@ -2363,10 +2363,16 @@ func _on_enemy_reached(enemy) -> void:
 	if enemy.hold_position:
 		# 在城墙下砸墙，不算攻上船坞
 		return
-	if morale_enabled and morale_loss_per_reach > 0.0:
-		_morale = clampf(_morale - morale_loss_per_reach, 0.0, MORALE_MAX)
-	# 只有真的走到基地格附近才算攻城；追人路线走完但人没了，就重新往基地走
 	var cell := board.world_to_cell(enemy.position)
+	if leak_cells.has(cell) and not enemy.sieging:
+		enemy.sieging = true
+		enemy._done = true
+		_reached += 1
+		_update_stats()
+		if morale_enabled and morale_loss_per_reach > 0.0:
+			_morale = clampf(_morale - morale_loss_per_reach, 0.0, MORALE_MAX)
+		return
+	# 只有真的走到基地格附近才算攻城；追人路线走完但人没了，就重新往基地走
 	var base := _nearest_base_cell(cell)
 	if board.hex_distance(cell, base) > 1:
 		var route := board.find_path(cell, base)
