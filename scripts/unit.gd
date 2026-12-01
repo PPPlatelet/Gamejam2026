@@ -145,6 +145,8 @@ var _bob_time := 0.0
 var travel_origin := Vector2i(-1, -1)
 ## 被拖动时敌人不索敌、不攻击。
 var being_dragged := false
+## 是否受“中间隔着单位就打不到”的限制（第一关船战开，第二关步兵关）
+var line_of_sight := true
 ## 正在船坞维修：回血期间不开火、不开光环。
 var repairing := false
 ## 放置时的虚影：不进 units 组，敌人不会索敌它。
@@ -335,6 +337,8 @@ func _apply_slow_aura() -> void:
 
 ## 目标和炮口之间有没有别的我方船挡着。
 func _line_blocked(target) -> bool:
+	if not line_of_sight:
+		return false
 	var from := global_position
 	var to: Vector2 = target.global_position
 	var direction := to - from

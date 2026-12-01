@@ -57,6 +57,8 @@ const DOCK_WIDTH := 6.4
 @export var base_hp_cell := Vector2i(-1, -1)
 ## 我方单位外观：ship = 船（第一关），infantry = 步兵动画（第二关）
 @export var unit_art_style := "ship"
+## 我方单位是否受视线遮挡限制（船战 true，步兵关 false）
+@export var unit_line_of_sight := true
 ## 敌人用船图还是陆战立绘（第二关用 land）
 @export var enemy_art_style := "ship"
 ## 倭刀船近战射程下限（0 = 原始 0.7）
@@ -154,6 +156,10 @@ const ICON_COMMAND := preload("res://assets/ui/icon_command.png")
 @export var min_per_boost_time := 300.0
 ## 单位造价倍率（第二关可以整体便宜一些）
 @export var unit_cost_scale := 1.0
+## 我方攻击力整体倍率
+@export var player_attack_scale := 1.0
+## 敌人移动速度整体倍率
+@export var enemy_speed_scale := 1.0
 ## 剧本出兵数量倍率：调难度用，1.0 就是剧本原样。
 @export var wave_scale := 0.9
 ## 敌人统一从这个格子出生（列, 行，从 0 开始）。棋盘上被删掉/挡住时会自动就近找一个。
@@ -236,6 +242,9 @@ var _siege_accum := 0.0
 var _gather_timer := 0.0
 var _breakthrough_tick := 0.0
 var _path_tick := 0.0
+## 卡住的敌人：记录上次位置，定期抢救
+var _stuck_positions := {}
+var _stuck_tick := 0.0
 var _water_layer: Node2D
 var _ghost_paths: Array = []
 var _ghost_delta := 0
@@ -400,6 +409,7 @@ func _process(delta: float) -> void:
 		_update_leak_cells()
 		_update_siege(delta)
 		_update_breakthrough(delta)
+		_update_stuck_enemies(delta)
 		_path_tick += delta
 		if _path_tick >= 0.4:
 			_path_tick = 0.0
@@ -853,6 +863,7 @@ func _try_build(cell: Vector2i, type := 0, from_base := false) -> bool:
 	unit.art_style = unit_art_style
 	if unit_art_style == "infantry":
 		unit.anim_id = str(INFANTRY_IDS.get(type, "spear"))
+	unit.line_of_sight = unit_line_of_sight
 	unit.setup(type)
 	unit.died.connect(_on_unit_died)
 	unit.move_finished.connect(_on_unit_move_finished.bind(unit))
@@ -1380,6 +1391,47 @@ func _update_siege(delta: float) -> void:
 		if _base_hp <= 0:
 			_game_over()
 			return
+## 敌人卡住（原地不动且没在攻城/砸墙）时，重新给它一条路：
+## 先走正常路线，走不通就走突破口，再不行就原地砸墙。
+func _update_stuck_enemies(delta: float) -> void:
+	_stuck_tick += delta
+	if _stuck_tick < 1.0:
+		return
+	_stuck_tick = 0.0
+	for enemy in _enemies:
+		if not is_instance_valid(enemy) or enemy.sieging or enemy.hold_position:
+			continue
+		var key: int = enemy.get_instance_id()
+		var last: Vector2 = _stuck_positions.get(key, Vector2(9999, 9999))
+		var moved: float = enemy.position.distance_to(last)
+		_stuck_positions[key] = enemy.position
+		if last.x > 9000.0:
+			continue
+		if moved > 0.08:
+			continue
+		# 卡住了：重算
+		var cell := board.world_to_cell(enemy.position)
+		if not board.is_inside(cell):
+			continue
+		var goal := _route_goal(cell)
+		var path := board.find_path(cell, goal)
+		if path.size() > 1:
+			enemy._done = false
+			enemy.chasing = false
+			enemy.chase_cell = Vector2i(-1, -1)
+			enemy.resume_route(path, board)
+			continue
+		var breakthrough := _breakthrough_route(cell)
+		if breakthrough.size() > 1:
+			enemy._done = false
+			enemy.hold_position = true
+			enemy.follow_cells(breakthrough, board)
+			continue
+		# 连突破口都没有：就地砸最近的墙
+		enemy.hold_position = true
+		enemy._done = true
+
+
 ## 砸墙的敌人：路一通就重新出发。
 func _update_breakthrough(delta: float) -> void:
 	_breakthrough_tick += delta
@@ -1402,7 +1454,7 @@ func _update_breakthrough(delta: float) -> void:
 ## 士气影响我方攻击力：0 士气 0.65 倍，50 士气约 0.93 倍，100 士气 1.2 倍。
 func _apply_morale() -> void:
 	var mult := 0.65 + 0.55 * (_morale / MORALE_MAX)
-	var game_mult := FINAL_PLAYER_ATK if _elapsed >= final_phase_time else 1.0
+	var game_mult := (FINAL_PLAYER_ATK if _elapsed >= final_phase_time else 1.0) * player_attack_scale
 	for unit in _unit_nodes.values():
 		if is_instance_valid(unit):
 			unit.morale_mult = mult
@@ -1499,6 +1551,7 @@ func _enter_place_mode(type: int) -> void:
 	_ghost_unit.art_style = unit_art_style
 	if unit_art_style == "infantry":
 		_ghost_unit.anim_id = str(INFANTRY_IDS.get(type, "spear"))
+	_ghost_unit.line_of_sight = unit_line_of_sight
 	_ghost_unit.setup(type)
 	_ghost_unit.modulate = Color(1, 1, 1, 0.65)
 	_board_view.add_child(_ghost_unit)
@@ -2190,7 +2243,7 @@ func _spawn_enemy(type := -1, from_cell := Vector2i(-1, -1), group := "") -> voi
 	enemy.set_max_hp(enemy.max_hp * (enemy_max_hp / 40.0) * _dynamic_hp_mult())
 	enemy.attack_mult = _dynamic_atk_mult()
 	enemy.setup(points, enemy.speed_cells)
-	enemy.speed *= _rng.randf_range(0.85, 1.15)
+	enemy.speed *= _rng.randf_range(0.85, 1.15) * enemy_speed_scale
 	enemy.waypoint = waypoint
 	enemy.spawn_group = group
 	enemy.hold_position = broke_through
