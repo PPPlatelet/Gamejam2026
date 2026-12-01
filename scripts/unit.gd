@@ -317,7 +317,8 @@ func _process(delta: float) -> void:
 
 	if unit_type == Type.SENTRY:
 		_apply_slow_aura()
-		return
+		if _effective_attack() <= 0.0:
+			return
 	if _effective_attack() <= 0.0:
 		# 民夫这类不攻击的单位：不进入开火循环
 		return
@@ -399,7 +400,7 @@ func _fire(target) -> void:
 	if unit_type == Type.ROCKET:
 		projectile.setup_rocket(target, damage, stats.burn_dps, stats.burn_time)
 	else:
-		projectile.setup_shell(target, damage, stats.aoe_radius, stats.instakill)
+		projectile.setup_shell(target, damage, float(stats.get("aoe_radius", 0.0)), float(stats.get("instakill", 0.0)))
 	get_parent().add_child(projectile)
 	projectile.position = position
 	projectile.rotation = angle

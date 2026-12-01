@@ -514,9 +514,10 @@ func _bombard(target_node) -> void:
 	get_parent().add_child(bomb)
 	bomb.position = position
 	bomb.target = target_node
+	var owner_enemy = self
 	bomb.on_hit = func(impact: Vector2) -> void:
-		if is_instance_valid(self):
-			_blast(impact)
+		if is_instance_valid(owner_enemy):
+			owner_enemy._blast(impact)
 
 
 ## 炸弹落点结算。
