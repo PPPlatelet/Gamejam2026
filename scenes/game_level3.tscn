@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b72ax6uj700i" path="res://scripts/game.gd" id="1_game"]
+[ext_resource type="Script" uid="uid://cj830v5srbo0n" path="res://scripts/hex_board_view.gd" id="2_view"]
+[ext_resource type="Texture2D" path="res://art/maps/level2_map.jpg" id="3_bg"]
+[ext_resource type="Texture2D" uid="uid://crfmxxo2xj28j" path="res://assets/ui/bottom_bar.png" id="4_bar"]
+
+[node name="Game" type="Node2D" unique_id=1368943268]
+script = ExtResource("1_game")
+sandbox_mode = false
+unit_art_style = "infantry"
+unit_line_of_sight = false
+spear_bonus_attack = 8.0
+spear_bonus_range = 1.0
+morale_enabled = true
+win_needs_morale = true
+morale_win_threshold = 50.0
+morale_start = 55.0
+morale_loss_per_unit = 2.0
+morale_per_kill = 5.0
+morale_regen = 1.2
+morale_regen_cap = 80.0
+enemy_art_style = "land"
+match_seconds = 720.0
+supply_freeze_time = 540.0
+pass_seconds = 690.0
+final_phase_time = 570.0
+pop_interval = 1.6
+pop_interval_slope = 0.95
+pop_interval_min = 0.55
+pop_target_base = 3
+pop_target_per_pressure = 7.0
+pop_target_max = 9
+elite_base = 0.12
+elite_per_pressure = 0.33
+elite_cap = 0.35
+enemy_hp_growth = 0.65
+enemy_atk_growth = 0.15
+min_per_boost_time = 240.0
+unit_cost_scale = 0.7
+player_attack_scale = 1.5
+enemy_speed_scale = 1.2
+supplies_seconds = 1.8
+supplies_max = 300.0
+sword_melee_reach = 2.0
+
+show_paths_by_default = true
+allow_full_block = true
+random_waypoint = false
+diff_weight_ships = 1.5
+unit_spawn_cell = Vector2i(4, 7)
+water_fx_enabled = false
+story_enabled = true
+show_base_marker = false
+removed_cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(2, 2), Vector2i(4, 4), Vector2i(3, 4), Vector2i(4, 5), Vector2i(6, 6), Vector2i(6, 7), Vector2i(7, 7), Vector2i(8, 8), Vector2i(9, 8), Vector2i(10, 8), Vector2i(11, 9), Vector2i(1, 2), Vector2i(0, 4), Vector2i(0, 9), Vector2i(1, 9), Vector2i(3, 7), Vector2i(2, 7), Vector2i(4, 8), Vector2i(1, 8), Vector2i(2, 8), Vector2i(2, 9), Vector2i(4, 9)])
+removed_cell_ranges = []
+restored_cells = Array[Vector2i]([])
+use_left_staircase = false
+leak_cells = Array[Vector2i]([Vector2i(0, 6), Vector2i(0, 7), Vector2i(1, 7), Vector2i(3, 6), Vector2i(4, 7), Vector2i(5, 8), Vector2i(5, 9)])
+base_hp_cell = Vector2i(2, 8)
+base_cell = Vector2i(0, 6)
+base_cells = Array[Vector2i]([])
+spawn_groups = {
+"上": ["K1", "L1", "M1", "N1", "O1", "P1", "Q1", "R1"],
+"右": ["R2", "R3", "R4", "R5", "R6"]
+}
+required_groups = ["上", "右"]
+spawn_directions = {
+"上": "top",
+"右": "right"
+}
+spawn_cell = Vector2i(15, 4)
+level_seed = 20261130
+obstacle_count = 0
+
+[node name="Backdrop" type="CanvasLayer" parent="." unique_id=751829865]
+layer = -1
+
+[node name="Background" type="TextureRect" parent="Backdrop" unique_id=703059378]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_bg")
+expand_mode = 1
+
+[node name="BoardView" type="Node2D" parent="." unique_id=1923733881]
+texture_filter = 4
+script = ExtResource("2_view")
+
+[node name="PlaceUI" type="CanvasLayer" parent="." unique_id=1428545200]
+layer = 15
+
+[node name="Buttons" type="HBoxContainer" parent="PlaceUI" unique_id=292898039]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 88.0
+offset_top = -92.0
+offset_right = 360.0
+offset_bottom = -14.0
+grow_vertical = 0
+theme_override_constants/separation = 10
+
+[node name="Resources" type="HBoxContainer" parent="PlaceUI" unique_id=37849598]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -150.0
+offset_right = 180.0
+offset_bottom = -84.0
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="ScreenEdge" type="CanvasLayer" parent="." unique_id=1211011537]
+layer = 200
+
+[node name="Cover" type="ColorRect" parent="ScreenEdge" unique_id=1101144315]
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BottomBar" type="CanvasLayer" parent="." unique_id=1126598153]
+layer = 10
+
+[node name="InkStrip" type="TextureRect" parent="BottomBar" unique_id=565219892]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -96.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("4_bar")
+expand_mode = 1

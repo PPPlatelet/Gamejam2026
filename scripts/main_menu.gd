@@ -6,8 +6,8 @@
 ## 点「开始游戏」淡出到黑，再进入 res://scenes/game.tscn。
 ## 制作名单目前只弹一行占位提示。
 
-const LEVEL_SCENES := ["res://scenes/game.tscn", "res://scenes/game_level2.tscn"]
-const LEVEL_NAMES := ["第一关 · 水寨夜战", "第二关 · 三桥渡河"]
+const LEVEL_SCENES := ["res://scenes/game.tscn", "res://scenes/game_level2.tscn", "res://scenes/game_level3.tscn"]
+const LEVEL_NAMES := ["第一关 · 水寨夜战", "第二关 · 三桥渡河", "第三关 · 反推滩头"]
 const BACKGROUND := "res://opening/02_shattered_land.png"
 const BASE_ZOOM := 1.04
 
@@ -47,6 +47,15 @@ func _ready() -> void:
 	_start_button.get_parent().move_child(level2_button, _start_button.get_index() + 1)
 	level2_button.pressed.connect(_start_level.bind(LEVEL_SCENES[1]))
 	_level_buttons.append(level2_button)
+
+	var level3_button: Button = _start_button.duplicate()
+	level3_button.name = "Level3Button"
+	level3_button.unique_name_in_owner = false
+	level3_button.text = LEVEL_NAMES[2]
+	_start_button.get_parent().add_child(level3_button)
+	_start_button.get_parent().move_child(level3_button, level2_button.get_index() + 1)
+	level3_button.pressed.connect(_start_level.bind(LEVEL_SCENES[2]))
+	_level_buttons.append(level3_button)
 
 	_credits_button.pressed.connect(_show_credits)
 	_quit_button.pressed.connect(_quit_game)

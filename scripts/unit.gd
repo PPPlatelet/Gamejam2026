@@ -147,6 +147,9 @@ var travel_origin := Vector2i(-1, -1)
 var being_dragged := false
 ## 是否受“中间隔着单位就打不到”的限制（第一关船战开，第二关步兵关）
 var line_of_sight := true
+## 关卡给额外加的近战伤害 / 射程（第二关的长矛兵用）
+var bonus_attack := 0.0
+var bonus_range := 0.0
 ## 正在船坞维修：回血期间不开火、不开光环。
 var repairing := false
 ## 放置时的虚影：不进 units 组，敌人不会索敌它。
@@ -315,7 +318,7 @@ func _process(delta: float) -> void:
 	if unit_type == Type.SENTRY:
 		_apply_slow_aura()
 		return
-	if float(stats.get("attack", 0.0)) <= 0.0:
+	if _effective_attack() <= 0.0:
 		# 民夫这类不攻击的单位：不进入开火循环
 		return
 
@@ -364,9 +367,17 @@ func _line_blocked(target) -> bool:
 
 
 ## 找一个射程内、而且炮线没被友军挡住的敌人；被挡住就打不了。
+func _effective_attack() -> float:
+	return float(stats.get("attack", 0.0)) + bonus_attack
+
+
+func _effective_range() -> float:
+	return maxf(float(stats.get("range", 0.0)), bonus_range)
+
+
 func _find_target():
 	var best = null
-	var best_distance: float = stats.range
+	var best_distance: float = _effective_range()
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		if not is_instance_valid(enemy):
 			continue
@@ -383,7 +394,7 @@ func _find_target():
 func _fire(target) -> void:
 	_cooldown = stats.interval
 	var angle: float = (target.position - position).angle()
-	var damage: float = stats.attack * _damage_multiplier() * morale_mult * game_attack_mult
+	var damage: float = _effective_attack() * _damage_multiplier() * morale_mult * game_attack_mult
 	var projectile = PROJECTILE_SCENE.instantiate()
 	if unit_type == Type.ROCKET:
 		projectile.setup_rocket(target, damage, stats.burn_dps, stats.burn_time)

@@ -158,6 +158,23 @@ const ICON_COMMAND := preload("res://assets/ui/icon_command.png")
 @export var unit_cost_scale := 1.0
 ## 我方攻击力整体倍率
 @export var player_attack_scale := 1.0
+## 长矛兵（第 0 类）额外的近战伤害与射程（格）
+@export var spear_bonus_attack := 0.0
+@export var spear_bonus_range := 0.0
+## 是否启用士气系统（第二关关掉，第三关打开）
+@export var morale_enabled := true
+## 每个单位阵亡扣的士气
+@export var morale_start := 50.0
+@export var morale_loss_per_unit := 12.0
+## 每击杀一个敌人涨的士气
+@export var morale_per_kill := 2.0
+## 士气自然恢复（点/秒），0 = 不恢复
+@export var morale_regen := 0.0
+## 自然恢复的上限
+@export var morale_regen_cap := 70.0
+## 通关是否要求士气达到阈值（第三关）
+@export var win_needs_morale := false
+@export var morale_win_threshold := 50.0
 ## 敌人移动速度整体倍率
 @export var enemy_speed_scale := 1.0
 ## 剧本出兵数量倍率：调难度用，1.0 就是剧本原样。
@@ -234,7 +251,7 @@ var _place_buttons := {}
 var _supplies_value: Label
 var _command_value: Label
 var _morale_value: Label
-var _morale := MORALE_START
+var _morale := 50.0
 var _center_toast: Label
 var _center_toast_timer := 0.0
 var _pop_timer := 0.0
@@ -288,8 +305,11 @@ var _chase_tick := 0.0
 
 
 func _ready() -> void:
-	if scene_file_path.ends_with("game_level2.tscn"):
+	if scene_file_path.ends_with("game_level3.tscn"):
+		_story_lines = preload("res://scripts/story_lines_level3.gd")
+	elif scene_file_path.ends_with("game_level2.tscn"):
 		_story_lines = preload("res://scripts/story_lines_level2.gd")
+	_morale = morale_start
 	_base_hp = base_max_hp
 	_command = start_command
 	_supplies = start_supplies
@@ -405,6 +425,7 @@ func _process(delta: float) -> void:
 	_supplies = maxf(0.0, _supplies - float(_unit_nodes.size()) * UPKEEP_PER_UNIT * delta)
 	_update_resource_labels()
 	_apply_morale()
+	_apply_morale_regen(delta)
 	if not sandbox_mode:
 		_update_leak_cells()
 		_update_siege(delta)
@@ -435,7 +456,10 @@ func _process(delta: float) -> void:
 			_water_timer = _rng.randf_range(2.5, 5.5)
 			_spawn_water_flow()
 	if not sandbox_mode and _elapsed >= match_seconds and not _is_over:
-		_win()
+		if win_needs_morale and _morale < morale_win_threshold:
+			_lose_morale()
+		else:
+			_win()
 	_refresh_panel()
 
 	if _placing:
@@ -864,6 +888,9 @@ func _try_build(cell: Vector2i, type := 0, from_base := false) -> bool:
 	if unit_art_style == "infantry":
 		unit.anim_id = str(INFANTRY_IDS.get(type, "spear"))
 	unit.line_of_sight = unit_line_of_sight
+	if type == 0:
+		unit.bonus_attack = spear_bonus_attack
+		unit.bonus_range = spear_bonus_range * HexBoardClass.HEX_WIDTH
 	unit.setup(type)
 	unit.died.connect(_on_unit_died)
 	unit.move_finished.connect(_on_unit_move_finished.bind(unit))
@@ -924,7 +951,8 @@ func _on_unit_died(unit) -> void:
 		loss = -float(unit.stats.get("morale_loss", -MORALE_PER_UNIT_LOST))
 	# 战意波动也随难度放大：船越多，沉一艘掉得越狠
 	loss *= 1.0 + 0.35 * _difficulty_pressure()
-	_morale = clampf(_morale + loss, 0.0, MORALE_MAX)
+	if morale_enabled:
+		_morale = clampf(_morale + loss / maxf(MORALE_PER_UNIT_LOST, 0.001) * morale_loss_per_unit, 0.0, MORALE_MAX)
 	_update_resource_labels()
 	var unit_name: String = unit.stats.name if unit != null and is_instance_valid(unit) else "单位"
 	_toast("%s 被摧毁了" % unit_name)
@@ -1232,7 +1260,10 @@ func _update_resource_labels() -> void:
 	if _command_value != null:
 		_command_value.text = "%d" % floori(_command)
 	if _morale_value != null:
-		_morale_value.text = "低" if _morale < 40.0 else ("中" if _morale < 70.0 else "高")
+		if morale_enabled:
+			_morale_value.text = "低" if _morale < 40.0 else ("中" if _morale < 70.0 else "高")
+		else:
+			_morale_value.text = "—"
 
 
 ## 水面流动：不定时在随机格子上冒出一段水流，慢慢漂走再淡出。
@@ -1451,9 +1482,20 @@ func _update_breakthrough(delta: float) -> void:
 			enemy.resume_route(path, board)
 
 
+## 士气自然恢复：慢慢回到 morale_regen_cap。
+func _apply_morale_regen(delta: float) -> void:
+	if not morale_enabled or morale_regen <= 0.0:
+		return
+	if _morale >= morale_regen_cap:
+		return
+	_morale = minf(morale_regen_cap, _morale + morale_regen * delta)
+
+
 ## 士气影响我方攻击力：0 士气 0.65 倍，50 士气约 0.93 倍，100 士气 1.2 倍。
 func _apply_morale() -> void:
-	var mult := 0.65 + 0.55 * (_morale / MORALE_MAX)
+	var mult := 1.0
+	if morale_enabled:
+		mult = 0.65 + 0.55 * (_morale / MORALE_MAX)
 	var game_mult := (FINAL_PLAYER_ATK if _elapsed >= final_phase_time else 1.0) * player_attack_scale
 	for unit in _unit_nodes.values():
 		if is_instance_valid(unit):
@@ -1552,6 +1594,9 @@ func _enter_place_mode(type: int) -> void:
 	if unit_art_style == "infantry":
 		_ghost_unit.anim_id = str(INFANTRY_IDS.get(type, "spear"))
 	_ghost_unit.line_of_sight = unit_line_of_sight
+	if type == 0:
+		_ghost_unit.bonus_attack = spear_bonus_attack
+		_ghost_unit.bonus_range = spear_bonus_range * HexBoardClass.HEX_WIDTH
 	_ghost_unit.setup(type)
 	_ghost_unit.modulate = Color(1, 1, 1, 0.65)
 	_board_view.add_child(_ghost_unit)
@@ -2408,7 +2453,8 @@ func _on_enemy_died(enemy) -> void:
 	_enemies.erase(enemy)
 	if enemy.counts_as_kill:
 		_kills += 1
-		_morale = clampf(_morale + MORALE_PER_ENEMY_KILL, 0.0, MORALE_MAX)
+		if morale_enabled:
+			_morale = clampf(_morale + morale_per_kill, 0.0, MORALE_MAX)
 		_update_resource_labels()
 	_update_stats()
 
@@ -2753,6 +2799,21 @@ func _game_over() -> void:
 		if held_tower != null and is_instance_valid(held_tower):
 			held_tower.set_held(false)
 			held_tower.position = board.cell_center(from_cell)
+	get_tree().paused = true
+	var page = GAME_OVER_SCENE.instantiate()
+	add_child(page)
+	page.set_arrived(_reached)
+	page.retry_requested.connect(_on_retry_requested)
+	page.menu_requested.connect(_on_menu_requested)
+
+
+## 时间到了但士气不够：按失败处理（第三关）。
+func _lose_morale() -> void:
+	if _is_over:
+		return
+	_is_over = true
+	if _placing:
+		_cancel_place_mode()
 	get_tree().paused = true
 	var page = GAME_OVER_SCENE.instantiate()
 	add_child(page)
