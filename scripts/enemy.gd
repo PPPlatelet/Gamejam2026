@@ -469,8 +469,8 @@ func _shoot_fire_arrow(victim) -> void:
 	var arrow = FIRE_ARROW_SCRIPT.new()
 	get_parent().add_child(arrow)
 	arrow.position = position
-	# 敌方弓手放箭：比自家火矢轻一点，不抢主角的声音
-	Sfx.play("bow", -6.0)
+	# 敌方弓手放箭：比自己家的火矢轻一点，不抢主角的声音
+	Sfx.play("bow", -4.0)
 	arrow.setup(victim, dmg, func(t) -> void:
 		if is_instance_valid(t):
 			t.take_damage(dmg))
@@ -517,11 +517,14 @@ func _bombard(target_node) -> void:
 	var bomb = BOMB_PROJECTILE.new()
 	get_parent().add_child(bomb)
 	bomb.position = position
+	# 敌方抛弹：比自家炮更闷更低，听得出来是「对面」在打
+	Sfx.play("enemy_cannon", -2.0)
 	bomb.target = target_node
-	var owner_enemy = self
+	var owner_ref: WeakRef = weakref(self)
 	bomb.on_hit = func(impact: Vector2) -> void:
-		if is_instance_valid(owner_enemy):
-			owner_enemy._blast(impact)
+		var owner: Object = owner_ref.get_ref()
+		if owner != null and is_instance_valid(owner):
+			owner._blast(impact)
 
 
 ## 炸弹落点结算。

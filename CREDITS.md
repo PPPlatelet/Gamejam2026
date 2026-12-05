@@ -35,7 +35,7 @@
 | `assets/fx/*.png` | 团队成员提供（2026-11-24，从特效图集裁切） | 炮弹、爆炸、沉船的水墨特效 |
 | `assets/base/dock_*.png` | 团队成员提供（2026-11-24，源文件 `简单船坞.psd` / `轻度破损船坞.psd` / `中度破损船坞.psd` / `废墟船坞.psd`） | 基地船坞的四个血量档位 |
 | `assets/占位素材/*.png` | 本项目自产（AI 编写脚本 + 程序化绘制） | 由 `tools/make_placeholder_art.py`（Pillow）绘制的占位图；`tower_base.png`、`tower_turret.png` 已随旧塔删除而不再使用 |
-| `audio/sfx/*.wav` | 本项目自产：由 `tools/make_sfx.py` 用 numpy 程序化合成（不使用任何采样素材，无第三方授权问题） | 战斗音效：`cannon_*` 炮船/火炮兵开炮，`rocket_*` 火箭船/火箭兵放火矢，`bow_*` 敌方弓手放箭；2026-12-05 新增，每个音效 2~3 个随机变体 |
+| `audio/sfx/*.wav` | 本项目自产：由 `tools/make_sfx.py` 用 numpy 程序化合成（不使用任何采样素材，无第三方授权问题） | 战斗音效：`cannon_*` 炮船/火炮兵开炮，`rocket_*` 火箭船/火箭兵放火矢，`bow_*` 敌方弓手放箭，`enemy_cannon_*` 敌方炸弹船抛弹；每个音效 2~3 个随机变体 |
 | `docs/images/*.png` | 本项目自产 | 游戏运行截图 |
 | `vn/first_level.json` | 本项目自产 | 剧情脚本（当前为空文件，待填写） |
 

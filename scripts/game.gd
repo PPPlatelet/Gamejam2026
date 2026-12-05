@@ -252,6 +252,8 @@ var _reached := 0
 var _kills := 0
 var _base_hp := 20
 var _is_over := false
+## true 表示本局是打赢的（失败页/士气崩掉时为 false）
+var victory := false
 var _command := 0.0
 var _supplies := 0.0
 var _selected_unit_cell := Vector2i(-1, -1)
@@ -2472,6 +2474,8 @@ func _on_enemy_reached(enemy) -> void:
 	_reached += 1
 	enemy.sieging = true
 	_update_stats()
+	# 攻到基地也算漏怪：第三关的士气同样要掉
+	_apply_leak_morale()
 	if _elapsed - _last_siege_toast > 3.0:
 		_last_siege_toast = _elapsed
 		_center_toast_show("敌人攻上船坞！", 1.2)
@@ -2544,6 +2548,12 @@ func _update_hp_bar() -> void:
 	_hp_bar.queue_redraw()
 
 
+## 漏怪扣士气（两处判定：判定格 与 攻到基地）。
+func _apply_leak_morale() -> void:
+	if morale_enabled and morale_loss_per_reach > 0.0:
+		_morale = clampf(_morale - morale_loss_per_reach, 0.0, MORALE_MAX)
+
+
 ## 敌人踏上判定格 → 就地停下持续攻城。
 func _update_leak_cells() -> void:
 	if leak_cells.is_empty():
@@ -2557,6 +2567,7 @@ func _update_leak_cells() -> void:
 			enemy._done = true
 			_reached += 1
 			_update_stats()
+			_apply_leak_morale()
 			if _elapsed - _last_siege_toast > 3.0:
 				_last_siege_toast = _elapsed
 				_center_toast_show("敌人攻上船坞！", 1.2)
@@ -2947,6 +2958,7 @@ func _win() -> void:
 	if _is_over:
 		return
 	_is_over = true
+	victory = true
 	if _placing:
 		_cancel_place_mode()
 	if _selected_unit_cell != Vector2i(-1, -1):

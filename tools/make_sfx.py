@@ -3,9 +3,10 @@
 """合成战斗音效（无版权依赖，全部用 numpy 现场生成）。
 
 产出（写入 audio/sfx/）：
-    cannon_1..3.wav   炮船 / 火炮兵开炮：炮口爆响 + 低频炮身 + 海面回响
-    rocket_1..3.wav   火箭船 / 火箭兵放火矢：弓弦释放 + 引信嘶响 + 箭羽破风
-    bow_1..2.wav      敌方弓箭手：纯弓弦，不带火
+    cannon_1..3.wav        炮船 / 火炮兵开炮：炮口爆响 + 低频炮身 + 海面回响
+    rocket_1..3.wav        火箭船 / 火箭兵放火矢：弓弦释放 + 引信嘶响 + 箭羽破风
+    bow_1..2.wav           敌方弓手：纯弓弦，不带火
+    enemy_cannon_1..2.wav  敌方炸弹船抛弹：木头闷响 + 低音炮身 + 抛射破空（比自家炮更闷更低）
 
 用法：
     python tools/make_sfx.py              # 生成全部
@@ -276,6 +277,50 @@ def bow(seed=0, rocket=False):
 
 
 # --------------------------------------------------------------------------
+# 敌方抛弹：木头闷响 + 低音炮身 + 抛射破空
+# 比自家的炮闷、低、短——听得出是「对面」在打，而且不是一样的炮。
+# --------------------------------------------------------------------------
+
+def enemy_cannon(seed=0):
+    rng = np.random.default_rng(seed)
+    dur = 1.10 + rng.uniform(-0.05, 0.10)
+    n = int(dur * FS)
+    t = np.arange(n) / FS
+
+    # 1) 木架/桨架被后坐力撞一下：中低频短促闷响，没有炮口那种尖响
+    clack = band(noise(n, rng), 320.0, 1200.0)
+    clack *= env(n, 0.020, attack=0.0005) * 0.55
+
+    # 2) 炮身：从 ~70Hz 掉到 ~32Hz，比自家炮更低更钝
+    f_hi = 70.0 + rng.uniform(-6, 9)
+    f_lo = 32.0 + rng.uniform(-2, 4)
+    freq = f_lo + (f_hi - f_lo) * np.exp(-t / 0.10)
+    phase = 2.0 * np.pi * np.cumsum(freq) / FS
+    body = np.sin(phase) * env(n, 0.24, attack=0.004)
+    body += 0.28 * np.sin(2.0 * phase) * env(n, 0.11)
+    body = np.tanh(body * 1.9) * 0.55
+
+    # 3) 火药气团：压得很低，只有「嘭」没有「啪」
+    blast = one_pole_lp(noise(n, rng), 900.0)
+    blast *= env(n, 0.075, attack=0.001) * 0.42
+
+    # 4) 弹丸离船：一段上行的破空声，把「抛出去」这件事说明白
+    lo = 300.0 + 260.0 * (1.0 - np.exp(-t / 0.12))
+    hi = 900.0 + 700.0 * (1.0 - np.exp(-t / 0.12))
+    whoosh = sweep_band(noise(n, rng), lo, hi)
+    whoosh *= env(n, 0.26, attack=0.05) * 0.34
+
+    # 5) 一点余震
+    rumble = band(noise(n, rng), 30.0, 110.0)
+    rumble *= (1.0 - np.exp(-t / 0.05)) * np.exp(-t / 0.30) * 0.45
+
+    dry = clack + body + blast + whoosh + rumble
+    out = reverb(dry, wet=0.12, rt=0.75, rng=rng, dark=1400.0)
+    out = one_pole_hp(trim(out, rel_db=-42.0, keep_tail=0.05, max_dur=1.35), 30.0)
+    return fade(out, fade_in=0.0008, fade_out=0.06)
+
+
+# --------------------------------------------------------------------------
 # 预览图：波形 + 对数频谱，方便肉眼检查有没有削波/空洞
 # --------------------------------------------------------------------------
 
@@ -340,6 +385,8 @@ def main():
         jobs.append((f"rocket_{i}.wav", bow(seed=200 + i, rocket=True)))
     for i in range(1, 3):
         jobs.append((f"bow_{i}.wav", bow(seed=300 + i, rocket=False)))
+    for i in range(1, 3):
+        jobs.append((f"enemy_cannon_{i}.wav", enemy_cannon(seed=400 + i)))
 
     built = []
     for name, x in jobs:

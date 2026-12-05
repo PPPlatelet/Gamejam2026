@@ -4,7 +4,8 @@ extends Node
 ##
 ##   Sfx.play("cannon")                 炮船、火炮兵开炮
 ##   Sfx.play("rocket", -2.0)           火箭船、火箭兵放火矢（多叠一个音量偏移）
-##   Sfx.play("bow", -6.0)              敌方弓箭手
+##   Sfx.play("bow", -4.0)              敌方弓箭手
+##   Sfx.play("enemy_cannon", -2.0)     敌方炸弹船抛弹
 ##
 ## 素材在 audio/sfx/，每个音效 2~3 个变体，播放时随机取一个并轻微改音高，
 ## 避免同一门炮连着开火听起来像复读。同一声部有最小间隔，同时响的太多就丢掉新的那一次。
@@ -24,18 +25,24 @@ const LIB := {
 		"res://audio/sfx/bow_1.wav",
 		"res://audio/sfx/bow_2.wav",
 	],
+	"enemy_cannon": [
+		"res://audio/sfx/enemy_cannon_1.wav",
+		"res://audio/sfx/enemy_cannon_2.wav",
+	],
 }
 
 ## 各声部基准音量：炮声压得低但能量在低频，弓弦反而更“扎耳朵”。
-const VOLUME := {"cannon": -1.0, "rocket": -8.0, "bow": -9.0}
+## 敌方的炮/箭再低一档：能听见方位，但不抢自己开火的声音。
+const VOLUME := {"cannon": -1.0, "rocket": -8.0, "bow": -9.0, "enemy_cannon": -7.0}
 ## 音高随机范围。
 const PITCH := {
 	"cannon": Vector2(0.92, 1.05),
 	"rocket": Vector2(0.95, 1.07),
 	"bow": Vector2(0.95, 1.08),
+	"enemy_cannon": Vector2(0.93, 1.04),
 }
 ## 同一声部两次播放的最小间隔（秒），防止一瞬间叠成噪音墙。
-const MIN_GAP := {"cannon": 0.04, "rocket": 0.035, "bow": 0.035}
+const MIN_GAP := {"cannon": 0.04, "rocket": 0.035, "bow": 0.035, "enemy_cannon": 0.05}
 const MAX_VOICES := 14
 ## 走独立的 SFX 总线，Master 上挂了限幅器，多门炮一起响也不会削顶爆音。
 const BUS := "SFX"

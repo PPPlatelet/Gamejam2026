@@ -7,8 +7,8 @@
 
 [node name="Game" type="Node2D" unique_id=1368943268]
 script = ExtResource("1_game")
-enemy_attack_scale = 1.5
-enemy_atk_growth = 0.40
+enemy_attack_scale = 1.3
+enemy_atk_growth = 0.30
 tutorial_title = "第一关 · 水寨夜战"
 tutorial_lines = Array[String](["拖动兵种进行部署，点击兵种进行再部署，基地可供兵种回血和删除，请注意粮草、指挥点的消耗以及士气变化。"])
 show_paths_by_default = true

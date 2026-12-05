@@ -51,6 +51,12 @@
 
 <!-- 新的写在最上面；格式：时间 · 谁（一句话结论） -->
 
+### 2026-12-05 19:35 · DSH
+
+- 做了：敌方也出声。新增 `audio/sfx/enemy_cannon_1..2.wav`（炸弹船抛弹：木头闷响 + 更低更钝的炮身 + 抛射破空），`scripts/sfx.gd` 加 `enemy_cannon` 声部（-7dB、音高 0.93~1.04）；`enemy.gd` 的 `_bombard` 接上，弓手 `bow` 从 -6dB 提到 -4dB。
+- 没做：近战（倭刀船 / 长枪兵）命中、敌人砸到基地仍无音效。
+- 对方需知道：新整包在 `build/examin.exe`（19:35 工作区快照，含 WB 当时未提交的改动）；`project.godot` 里 `[audio]` 段被编辑器保存时去掉了，不影响——引擎默认就加载 `res://default_bus_layout.tres`，已实测总线仍是 Master + SFX。
+
 ### 2026-12-05 19:20 · DSH
 
 - 做了：战斗音效落地。`audio/sfx/*.wav` 共 8 个（炮声 ×3 / 火矢 ×3 / 弓弦 ×2），由 `tools/make_sfx.py` 用 numpy 程序化合成（无第三方采样）；新增 `scripts/sfx.gd`（自动加载 `Sfx`）与 `default_bus_layout.tres`（Master 挂限幅器 + SFX 总线）；`unit.gd` 开火处分炮船/火箭船，`enemy.gd` 弓手接 `bow`。
