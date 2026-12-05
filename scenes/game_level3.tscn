@@ -7,8 +7,8 @@
 
 [node name="Game" type="Node2D" unique_id=1368943268]
 script = ExtResource("1_game")
-tutorial_title = "第三关 · 反推滩头"
-tutorial_lines = Array[String](["按住左侧按钮拖到空格子上，就能放下一个兵。", "点自己的兵再点格子移动；点「民夫」可以加粮草，但它不会打人。", "每杀一个敌人 +2.4 士气，漏一个 −12，士气低于 60 就输。", "按 P 看敌人走哪条路，优先把漏过去的堵住。"])
+tutorial_title = ""
+tutorial_lines = Array[String]([])
 sandbox_mode = false
 unit_art_style = "infantry"
 unit_line_of_sight = false

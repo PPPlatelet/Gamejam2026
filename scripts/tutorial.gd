@@ -23,7 +23,7 @@ func setup(title: String, lines: Array, footer := "左键拖拽放置 · 右键�
 		var label := Label.new()
 		label.text = "· " + str(line)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.custom_minimum_size = Vector2(720, 0)
+		label.custom_minimum_size = Vector2(900, 0)
 		label.add_theme_font_size_override("font_size", 23)
 		label.add_theme_color_override("font_color", Color(0.92, 0.90, 0.86))
 		_list.add_child(label)
