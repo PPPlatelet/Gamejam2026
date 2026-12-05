@@ -1,4 +1,4 @@
-﻿class_name Unit
+class_name Unit
 extends Node2D
 
 ## 三种船（占位图：三个颜色的方块）。
@@ -399,8 +399,12 @@ func _fire(target) -> void:
 	var projectile = PROJECTILE_SCENE.instantiate()
 	if unit_type == Type.ROCKET:
 		projectile.setup_rocket(target, damage, stats.burn_dps, stats.burn_time)
+		# 火矢离弦：弓弦 + 引信嘶响
+		Sfx.play("rocket")
 	else:
 		projectile.setup_shell(target, damage, float(stats.get("aoe_radius", 0.0)), float(stats.get("instakill", 0.0)))
+		# 炮船 / 火炮兵：炮口爆响
+		Sfx.play("cannon")
 	get_parent().add_child(projectile)
 	projectile.position = position
 	projectile.rotation = angle

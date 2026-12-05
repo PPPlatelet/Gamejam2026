@@ -469,6 +469,8 @@ func _shoot_fire_arrow(victim) -> void:
 	var arrow = FIRE_ARROW_SCRIPT.new()
 	get_parent().add_child(arrow)
 	arrow.position = position
+	# 敌方弓手放箭：比自家火矢轻一点，不抢主角的声音
+	Sfx.play("bow", -6.0)
 	arrow.setup(victim, dmg, func(t) -> void:
 		if is_instance_valid(t):
 			t.take_damage(dmg))

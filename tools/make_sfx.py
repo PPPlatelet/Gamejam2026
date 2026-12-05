@@ -208,7 +208,7 @@ def cannon(seed=0):
     dry = crack + blast + body + mid + rumble + echo
     # 炮声混响给得少：水面反射为主，室内感会脏
     out = reverb(dry, wet=0.13, rt=0.85, rng=rng, dark=1600.0)
-    out = trim(out, rel_db=-42.0, keep_tail=0.05, max_dur=1.75)
+    out = one_pole_hp(trim(out, rel_db=-42.0, keep_tail=0.05, max_dur=1.75), 32.0)
     return fade(out, fade_in=0.0008, fade_out=0.06)
 
 
@@ -270,7 +270,8 @@ def bow(seed=0, rocket=False):
         dry = dry + hiss + sparks + fwoomp
 
     out = reverb(dry, wet=0.14, rt=0.45, rng=rng, dark=4200.0)
-    out = trim(out, rel_db=-45.0, keep_tail=0.04, max_dur=0.80 if rocket else 0.66)
+    out = one_pole_hp(trim(out, rel_db=-45.0, keep_tail=0.04,
+                           max_dur=0.80 if rocket else 0.66), 110.0)
     return fade(out, fade_in=0.0008, fade_out=0.05)
 
 

@@ -322,6 +322,10 @@ var _chase_tick := 0.0
 
 
 func _ready() -> void:
+	# 锁关：没通过上一关就不让直接进来（调试构建放行，方便测试）
+	if not OS.is_debug_build() and _level_index() > Progress.unlocked:
+		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+		return
 	if scene_file_path.ends_with("game_level3.tscn"):
 		_story_lines = preload("res://scripts/story_lines_level3.gd")
 	elif scene_file_path.ends_with("game_level2.tscn"):
