@@ -378,7 +378,9 @@ func _ready() -> void:
 
 ## 开局流程：本关视觉小说 → 教程卡片 → 关卡开场淡入 → 正式开始。
 func _start_flow() -> void:
+	Music.play("story")
 	await _play_cutscene(_level_chapter())
+	Music.play(_level_music_key())
 	await _play_tutorial()
 	_play_level_intro()
 
@@ -390,6 +392,15 @@ func _level_chapter() -> String:
 	if scene_file_path.ends_with("game_level2.tscn"):
 		return "ch2"
 	return "ch1"
+
+
+## 本关战斗曲（见 scripts/music.gd）。
+func _level_music_key() -> String:
+	if scene_file_path.ends_with("game_level3.tscn"):
+		return "l3"
+	if scene_file_path.ends_with("game_level2.tscn"):
+		return "l2"
+	return "l1"
 
 
 ## 播放一段剧情（图片 + 台词 + 音效，点任意处翻页，Esc 跳过）。
@@ -2933,6 +2944,7 @@ func _win() -> void:
 		_end_drag_visuals()
 	# 第三关通关后接《桥洞里有明天》终章
 	if scene_file_path.ends_with("game_level3.tscn"):
+		Music.play("story")
 		await _play_cutscene("fin")
 	get_tree().paused = true
 	var page = GAME_OVER_SCENE.instantiate()

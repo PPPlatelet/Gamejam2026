@@ -64,6 +64,7 @@ var _motion_tween: Tween
 
 
 func _ready() -> void:
+	Music.play("story")
 	_fit_pages()
 	resized.connect(_fit_pages)
 	_skip_button.pressed.connect(_skip_intro)
@@ -99,6 +100,7 @@ func _play_intro_then_pages() -> void:
 		card.queue_free()
 		await get_tree().process_frame
 	layer.queue_free()
+	Music.play("menu")
 	_play()
 
 

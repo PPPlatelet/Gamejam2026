@@ -1,4 +1,4 @@
-﻿extends Control
+extends Control
 
 ## 开始菜单 —— 先做占位版，后面按正式视觉再换。
 ##
@@ -25,6 +25,7 @@ var _level_buttons: Array[Button] = []
 
 
 func _ready() -> void:
+	Music.play("menu")
 	_bg.texture = load(BACKGROUND)
 	_fit_background()
 	resized.connect(_fit_background)
