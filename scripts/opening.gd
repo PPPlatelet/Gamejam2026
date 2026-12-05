@@ -77,8 +77,8 @@ func _ready() -> void:
 	_play_intro_then_pages()
 
 
-## 先播序章（七段插画），再进原有的开场幻灯片。
-const PROLOGUE_KEYS := ["intro", "l1_start", "l1_end", "l2_start", "l2_end", "l3_start", "l3_end"]
+## 先播序章（七段历史插画 + 站点素材的序章剧情），再进原有的开场幻灯片。
+const PROLOGUE_KEYS := ["intro", "l1_start", "l1_end", "l2_start", "l2_end", "l3_start", "l3_end", "ch0"]
 
 
 func _play_intro_then_pages() -> void:

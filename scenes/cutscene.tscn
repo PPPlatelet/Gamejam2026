@@ -11,8 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_cutscene")
 
-[node name="Backdrop" type="ColorRect" parent="."]
-layout_mode = 1
+[node name="Backdrop" type="ColorRect" parent="."]layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -133,3 +132,6 @@ theme_override_colors/font_color = Color(0.80, 0.78, 0.72, 1)
 theme_override_font_sizes/font_size = 18
 text = "点击 / 空格继续 · Esc 跳过"
 horizontal_alignment = 2
+
+[node name="Audio" type="AudioStreamPlayer" parent="."]
+volume_db = -6.0

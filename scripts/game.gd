@@ -378,31 +378,34 @@ func _ready() -> void:
 
 ## 开局流程：本关视觉小说 → 教程卡片 → 关卡开场淡入 → 正式开始。
 func _start_flow() -> void:
-	await _play_vn(_level_chapter())
+	await _play_cutscene(_level_chapter())
 	await _play_tutorial()
 	_play_level_intro()
 
 
-## 本关对应的视觉小说（《桥洞里有明天》章节）。
+## 本关对应的章节键（见 scripts/vn_chapters.gd）。
 func _level_chapter() -> String:
 	if scene_file_path.ends_with("game_level3.tscn"):
-		return "res://vn/chapter3.json"
+		return "ch3"
 	if scene_file_path.ends_with("game_level2.tscn"):
-		return "res://vn/chapter2.json"
-	return "res://vn/chapter1.json"
+		return "ch2"
+	return "ch1"
 
 
-## 播一段视觉小说（VN 会自己暂停游戏，关掉后恢复）。
-func _play_vn(path: String) -> void:
-	if not ResourceLoader.exists(path):
-		return
-	# 等一帧：_ready 阶段父节点还在 setup 子节点，直接开 VN 会 add_child 失败
+## 播放一段剧情（图片 + 台词 + 音效，点任意处翻页，Esc 跳过）。
+func _play_cutscene(key: String) -> void:
+	# 等一帧：_ready 阶段父节点还在 setup 子节点，直接 add_child 会失败
 	await get_tree().process_frame
 	$PlaceUI.visible = false
 	_set_ui_alpha(0.0)
-	if not VN.open_file(path, {"pause": true}):
-		return
-	await VN.finished
+	var layer := CanvasLayer.new()
+	layer.layer = 122
+	add_child(layer)
+	var card = CUTSCENE_SCENE.instantiate()
+	layer.add_child(card)
+	card.play(key)
+	await card.finished
+	layer.queue_free()
 
 
 ## 关卡教程：黑底卡片，点任意处/空格/按钮关闭。
@@ -2930,7 +2933,7 @@ func _win() -> void:
 		_end_drag_visuals()
 	# 第三关通关后接《桥洞里有明天》终章
 	if scene_file_path.ends_with("game_level3.tscn"):
-		await _play_vn("res://vn/final.json")
+		await _play_cutscene("fin")
 	get_tree().paused = true
 	var page = GAME_OVER_SCENE.instantiate()
 	add_child(page)
