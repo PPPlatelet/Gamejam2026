@@ -252,6 +252,8 @@ var _reached := 0
 var _kills := 0
 var _base_hp := 20
 var _is_over := false
+## 失败后重打时置 true：本局跳过开头的章节剧情（跨场景重载保留）
+static var skip_story_next := false
 ## true 表示本局是打赢的（失败页/士气崩掉时为 false）
 var victory := false
 var _command := 0.0
@@ -387,6 +389,13 @@ func _ready() -> void:
 
 ## 开局流程：本关视觉小说 → 教程卡片 → 关卡开场淡入 → 正式开始。
 func _start_flow() -> void:
+	# 失败后重打：跳过开头的章节剧情
+	if skip_story_next:
+		skip_story_next = false
+		Music.play(_level_music_key())
+		await _play_tutorial()
+		_play_level_intro()
+		return
 	Music.play("story")
 	await _play_cutscene(_level_chapter())
 	Music.play(_level_music_key())
@@ -3023,11 +3032,13 @@ func _fade_to_menu() -> void:
 
 func _on_retry_requested() -> void:
 	get_tree().paused = false
+	skip_story_next = true
 	get_tree().reload_current_scene()
 
 
 func _on_menu_requested() -> void:
 	get_tree().paused = false
+	skip_story_next = false
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 

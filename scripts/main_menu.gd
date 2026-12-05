@@ -119,6 +119,8 @@ func _start_level(scene_path: String) -> void:
 	if _starting:
 		return
 	_starting = true
+	# 从菜单重开时恢复完整剧情
+	load("res://scripts/game.gd").skip_story_next = false
 	for button in _level_buttons:
 		button.disabled = true
 	_credits_button.disabled = true
