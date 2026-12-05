@@ -86,6 +86,8 @@ func _play_intro_then_pages() -> void:
 		_play()
 		return
 	CutsceneClass.intro_played = true
+	# 等一帧，避免 _ready 阶段父节点还在 setup 子节点
+	await get_tree().process_frame
 	var layer := CanvasLayer.new()
 	layer.layer = 122
 	add_child(layer)

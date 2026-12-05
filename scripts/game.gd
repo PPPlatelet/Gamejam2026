@@ -396,6 +396,8 @@ func _level_chapter() -> String:
 func _play_vn(path: String) -> void:
 	if not ResourceLoader.exists(path):
 		return
+	# 等一帧：_ready 阶段父节点还在 setup 子节点，直接开 VN 会 add_child 失败
+	await get_tree().process_frame
 	$PlaceUI.visible = false
 	_set_ui_alpha(0.0)
 	if not VN.open_file(path, {"pause": true}):
