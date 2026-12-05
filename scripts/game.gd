@@ -14,6 +14,13 @@ const UnitClass := preload("res://scripts/unit.gd")
 ## 步兵外观对应的动画目录
 const INFANTRY_IDS := {0: "spear", 1: "musket", 2: "cannon", 3: "labor"}
 const INFANTRY_NAMES := {0: "长矛兵", 1: "火枪兵", 2: "火炮兵", 3: "民夫"}
+## 步兵关的按钮说明（第一关的船沿用 Unit.STATS 里的原文）
+const INFANTRY_DESCS := {
+	0: "近战攻击 · 范围内敌人减速 45%",
+	1: "单体射击 · 命中后燃烧 4 秒（每秒 4 点）",
+	2: "范围伤害 · 输出低于火枪兵",
+	3: "不攻击 · 粮草产出 +30%（最多 +120%）",
+}
 ## 步兵头像（旧版，保留备用）
 const INFANTRY_PORTRAITS := {
 	3: preload("res://art/units/portraits/labor.png"),
@@ -283,10 +290,6 @@ var _stuck_tick := 0.0
 var _water_layer: Node2D
 var _ghost_paths: Array = []
 var _ghost_delta := 0
-var _preview_cell := Vector2i(-1, -1)
-var _last_preview_toast := -99.0
-var _seen_preview_hint := false
-var _seen_detour_hint := false
 var _hp_bar: Node2D
 var _last_base_damage := -99.0
 var _under_siege := false
@@ -1123,8 +1126,11 @@ func _build_unit_buttons() -> void:
 		button.ignore_texture_size = true
 		button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		var shown_name: String = str(INFANTRY_NAMES.get(type, stats.name)) if unit_art_style == "infantry" else str(stats.name)
+		var shown_desc: String = str(stats.desc)
+		if unit_art_style == "infantry":
+			shown_desc = str(INFANTRY_DESCS.get(type, shown_desc))
 		button.tooltip_text = "%s（%d粮草）\n%s\n血量 %d" % [
-			shown_name, int(_unit_cost(stats)), stats.desc, int(stats.hp)
+			shown_name, int(_unit_cost(stats)), shown_desc, int(stats.hp)
 		]
 		button.button_down.connect(_on_unit_button_down.bind(type))
 		button.pressed.connect(_on_unit_button_pressed.bind(type))
@@ -1725,24 +1731,11 @@ func _update_route_preview(cell: Vector2i) -> void:
 		var delta: int = new_cells.size() - int(old_lens[spawn])
 		total_delta += delta
 
-	# 预测线已移除：只保留长度差提示
+	# 预测线已移除：只记录长度差，不再弹提示
 	_ghost_paths = []
 	_ghost_delta = total_delta
 	_board_view.ghost_paths = []
 	_board_view.queue_redraw()
-
-	if _ghost_delta > 0 and not _seen_detour_hint:
-		_seen_detour_hint = true
-		_preview_cell = cell
-		_last_preview_toast = _elapsed
-		_center_toast_show("敌人被你逼得绕远了（多走 %d 格）" % _ghost_delta, 1.6)
-	elif cell != _preview_cell and _ghost_delta != 0 and _elapsed - _last_preview_toast > 0.6:
-		_preview_cell = cell
-		_last_preview_toast = _elapsed
-		if _ghost_delta > 0:
-			_center_toast_show("放下后：敌人多走 %d 格" % _ghost_delta, 1.2)
-		else:
-			_center_toast_show("放下后：敌人少走 %d 格" % absi(_ghost_delta), 1.2)
 
 
 ## 预览用的寻路：把 blocked 当成障碍，但不真的占用棋盘（避免敌人跟着改道）。
