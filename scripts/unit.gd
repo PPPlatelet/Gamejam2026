@@ -1,4 +1,4 @@
-﻿class_name Unit
+class_name Unit
 extends Node2D
 
 ## 三种船（占位图：三个颜色的方块）。
