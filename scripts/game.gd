@@ -14,12 +14,19 @@ const UnitClass := preload("res://scripts/unit.gd")
 ## 步兵外观对应的动画目录
 const INFANTRY_IDS := {0: "spear", 1: "musket", 2: "cannon", 3: "labor"}
 const INFANTRY_NAMES := {0: "长矛兵", 1: "火枪兵", 2: "火炮兵", 3: "民夫"}
-## 步兵头像（选兵按钮用）
+## 步兵头像（旧版，保留备用）
 const INFANTRY_PORTRAITS := {
 	3: preload("res://art/units/portraits/labor.png"),
 	0: preload("res://art/units/portraits/spear.png"),
 	1: preload("res://art/units/portraits/musket.png"),
 	2: preload("res://art/units/portraits/cannon.png"),
+}
+## 步兵选兵按钮的水墨徽章（与第一关图标同一规格）
+const INFANTRY_EMBLEMS := {
+	0: preload("res://assets/ui/emblem_spear.png"),
+	1: preload("res://assets/ui/emblem_musket.png"),
+	2: preload("res://assets/ui/emblem_cannon2.png"),
+	3: preload("res://assets/ui/emblem_labor.png"),
 }
 const OBSTACLE_SCENE := preload("res://scenes/entities/obstacle.tscn")
 const BASE_SCENE := preload("res://scenes/entities/base.tscn")
@@ -1107,9 +1114,9 @@ func _build_unit_buttons() -> void:
 		var button := TextureButton.new()
 		button.focus_mode = Control.FOCUS_NONE
 		button.custom_minimum_size = Vector2(72, 72)
-		var icon: Texture2D = EMBLEM_TEXTURES.get(type, INFANTRY_PORTRAITS.get(type, null))
+		var icon: Texture2D = EMBLEM_TEXTURES.get(type, null)
 		if unit_art_style == "infantry":
-			icon = INFANTRY_PORTRAITS.get(type, icon)
+			icon = INFANTRY_EMBLEMS.get(type, icon)
 		button.texture_normal = icon
 		button.texture_hover = icon
 		button.texture_pressed = icon
