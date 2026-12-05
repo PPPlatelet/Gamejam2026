@@ -25,6 +25,7 @@ Dora cli run -p /path/to/ShuiZhaiYeZhan-Dora
 
 - GodotNode 在 Dora SSR 1.10.2（D3D12 后端，RTX 5060）上成功创建并渲染：
   `[GodotNode] started, running=false err=`，随后画面显示序章《倒影》第一页；
+- **输入转发**：用 `node:sendPointer(640,360,0,true/false)` 与 `node:sendKey("Space",true/false)` 注入一次点击+空格后，剧情从 `1/13` 翻到 `2/13`（台词变为「四百年后，同一条河从一座老屋里望出去……」），说明鼠标与键盘事件都能进入 Godot 运行时；
 - 游戏分辨率 1280×720，游戏内 UI、字体、剧情均正常。
 
 ## 说明

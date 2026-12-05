@@ -58,7 +58,7 @@ local node = Dora.GodotNode("ShuiZhaiYeZhan.pck", "", 1280, 720, 3)
 node:addTo(Dora.Director.ui)
 ```
 
-> 键鼠输入由 Dora 转发给 Godot 运行时；若你的设备上输入未透传，请改用 Windows 发行版体验。
+> 已在 Dora SSR 1.10.2 实测：`sendPointer` + `sendKey("Space")` 注入后，剧情从 1/13 翻到 2/13，鼠标与键盘事件都能进入 Godot 运行时。
 
 ### 按键与鼠标
 
