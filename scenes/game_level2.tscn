@@ -7,6 +7,8 @@
 
 [node name="Game" type="Node2D" unique_id=1368943268]
 script = ExtResource("1_game")
+tutorial_title = "第二关 · 三桥渡河"
+tutorial_lines = Array[String](["兵也是墙：摆在哪里，敌人就从别处绕。", "悬停放兵时会提示放下后敌人多走 / 少走几格。", "把路彻底堵死，敌人会转去砸最近的墙。", "敌人从上方、右方、下方三个方向来。"])
 sandbox_mode = false
 unit_art_style = "infantry"
 unit_line_of_sight = false
@@ -56,12 +58,14 @@ base_cell = Vector2i(0, 6)
 base_cells = Array[Vector2i]([])
 spawn_groups = {
 "上": ["K1", "L1", "M1", "N1", "O1", "P1", "Q1", "R1"],
-"右": ["R2", "R3", "R4", "R5", "R6"]
+"右": ["R2", "R3", "R4", "R5", "R6"],
+"下": ["M10", "N10", "O10", "P10", "Q10", "R10"]
 }
-required_groups = ["上", "右"]
+required_groups = ["上", "右", "下"]
 spawn_directions = {
 "上": "top",
-"右": "right"
+"右": "right",
+"下": "bottom"
 }
 spawn_cell = Vector2i(15, 4)
 level_seed = 20261130
