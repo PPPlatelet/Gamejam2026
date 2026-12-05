@@ -3,15 +3,22 @@
 build/
 备份/
 *.exe
+*.pck
+
+# CI 日志
+.ci-logs/
+
+# 临时/打包文件
+*.tmp
+*.import.bak
+*.zip
 
 # 编辑器/系统
 .DS_Store
 Thumbs.db
-*.tmp
+desktop.ini
+
+# 本地临时脚本（下划线开头的调试用）
 tools/_*
 tools/_*.gd
 tools/_*.gd.uid
-
-# 临时截图
-*.import.bak
-*.pck
