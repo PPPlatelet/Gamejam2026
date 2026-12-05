@@ -21,6 +21,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 VN="*res://scripts/vn_manager.gd"
 Music="*res://scripts/music.gd"
+Progress="*res://scripts/progress.gd"
 
 [display]
 

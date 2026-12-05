@@ -111,6 +111,7 @@ const PASS_SECONDS := 0.0  # 已改为导出参数 pass_seconds
 const VN_STORY_PATH := "res://vn/first_level.json"
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 const GAME_OVER_SCENE := preload("res://scenes/game_over.tscn")
+const LEVEL_SCENES := ["res://scenes/game.tscn", "res://scenes/game_level2.tscn", "res://scenes/game_level3.tscn"]
 const STATS_PANEL_SCENE := preload("res://scenes/stats_panel.tscn")
 
 const HexBoardClass := preload("res://scripts/hex_board.gd")
@@ -2950,19 +2951,48 @@ func _win() -> void:
 	_board_view.queue_redraw()
 	if _dragging:
 		_end_drag_visuals()
-	# 第三关通关后接《桥洞里有明天》终章
-	if scene_file_path.ends_with("game_level3.tscn"):
-		Music.play("story")
-		await _play_cutscene("fin")
 	if _story_overlay != null:
 		_story_overlay.modulate.a = 0.0
-	get_tree().paused = true
-	var page = GAME_OVER_SCENE.instantiate()
-	add_child(page)
-	page.set_level(_level_music_key())
-	page.set_victory(_kills)
-	page.retry_requested.connect(_on_retry_requested)
-	page.menu_requested.connect(_on_menu_requested)
+	var index := _level_index()
+	Progress.complete_level(index, {"kills": _kills, "base": _base_hp, "reached": _reached})
+	if index < LEVEL_SCENES.size():
+		# 通关后直接接下一关，中间不弹菜单
+		await _fade_and_change(LEVEL_SCENES[index])
+		return
+	# 第三关通关：播终章，然后回主菜单
+	Music.play("story")
+	await _play_cutscene("fin")
+	_fade_to_menu()
+
+
+## 当前是第几关（1 起）。
+func _level_index() -> int:
+	if scene_file_path.ends_with("game_level3.tscn"):
+		return 3
+	if scene_file_path.ends_with("game_level2.tscn"):
+		return 2
+	return 1
+
+
+## 黑场过渡到下一个场景。
+func _fade_and_change(path: String) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 130
+	add_child(layer)
+	var rect := ColorRect.new()
+	rect.color = Color(0, 0, 0, 0)
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(rect)
+	var tween := create_tween()
+	tween.tween_property(rect, "color:a", 1.0, 0.7)
+	await tween.finished
+	get_tree().paused = false
+	get_tree().change_scene_to_file(path)
+
+
+## 黑场回到主菜单。
+func _fade_to_menu() -> void:
+	await _fade_and_change("res://scenes/main_menu.tscn")
 
 
 func _on_retry_requested() -> void:

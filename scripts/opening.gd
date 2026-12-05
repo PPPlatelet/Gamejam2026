@@ -1,9 +1,8 @@
 extends Control
 
-## 游戏开场：只播《桥洞里有明天》序章（素材站图片 + 台词），播完进主菜单。
-## 点击 / 空格翻页，Esc 跳过；整段只播一次。
+## 游戏开场：只播《桥洞里有明天》序章（素材站图片 + 台词），播完直接进第一关。
+## 点击 / 空格翻页，Esc 跳过。
 
-const MENU_SCENE := "res://scenes/main_menu.tscn"
 const CUTSCENE_SCENE := preload("res://scenes/cutscene.tscn")
 
 
@@ -23,5 +22,5 @@ func _play_prologue() -> void:
 	card.play("ch0")
 	await card.finished
 	layer.queue_free()
-	Music.play("menu")
-	get_tree().change_scene_to_file(MENU_SCENE)
+	# 从存档记录的那一关接着打
+	get_tree().change_scene_to_file(Progress.level_scene(Progress.unlocked))
