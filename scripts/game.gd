@@ -295,6 +295,8 @@ var _last_base_damage := -99.0
 var _under_siege := false
 var _water_timer := 2.0
 var _last_siege_toast := -10.0
+## 援军接防提示只在越过 pass_seconds 时弹一次
+var _pass_notified := false
 var _pop_interval_now := 2.0
 var _dock_panel: PanelContainer
 var _dock_label: Label
@@ -1498,8 +1500,14 @@ func _difficulty_pressure() -> float:
 
 
 ## 抵达基地的敌人持续攻城：每个敌人每秒造成 BASE_DAMAGE_PER_SECOND 点基地伤害。
+## 到 pass_seconds（第一关 13:00）援军接防，攻城不再掉血。
 func _update_siege(delta: float) -> void:
-	if _is_over or _elapsed >= pass_seconds:
+	if _is_over:
+		return
+	if _elapsed >= pass_seconds:
+		if not _pass_notified:
+			_pass_notified = true
+			_center_toast_show("援军接防：城门不再受攻城伤害", 3.0)
 		return
 	var attackers := 0
 	for enemy in _enemies:
@@ -2035,6 +2043,13 @@ func _try_move_unit(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 
 	board.unblock(start_cell)
 	var route := board.find_path(start_cell, to_cell)
+	if route.size() < 2:
+		# 路被自己的单位围死了：不扣指挥点，也不沿直线穿墙
+		if start_cell != board.base_cell:
+			board.block(start_cell, "unit")
+		board.block(from_cell, "unit")
+		_toast("路被堵住了，绕不过去")
+		return false
 	if start_cell != board.base_cell:
 		board.block(start_cell, "unit")
 	if to_cell != board.base_cell:

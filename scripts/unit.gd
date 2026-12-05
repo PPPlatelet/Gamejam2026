@@ -21,7 +21,7 @@ const STATS := {
 		"hp": 200.0,
 		"range": 2.6,
 		"attack": 0.0,
-		"interval": 0.0,
+		"interval": 1.2,
 		"slow": 0.55,
 		"move_speed": 0.56,     # 约 3.1 秒一格，全场最快
 		"desc": "不攻击 · 范围内敌人减速 45%",
@@ -39,7 +39,7 @@ const STATS := {
 		"burn_dps": 3.0,
 		"burn_time": 4.0,
 		"move_speed": 0.3464,   # 5 秒一格
-		"desc": "单体 · 命中后燃烧 4 秒（每秒 4 点）",
+		"desc": "单体 · 命中后燃烧 4 秒（每秒 3 点）",
 	},
 	Type.LABOR: {
 		"name": "民夫",

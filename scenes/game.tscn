@@ -7,6 +7,7 @@
 
 [node name="Game" type="Node2D" unique_id=1368943268]
 script = ExtResource("1_game")
+diff_weight_ships = 3.0
 enemy_attack_scale = 1.3
 enemy_atk_growth = 0.30
 tutorial_title = "第一关 · 水寨夜战"

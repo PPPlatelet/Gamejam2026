@@ -335,28 +335,8 @@ func _process(delta: float) -> void:
 		_flash_time -= delta
 		if _flash_time <= 0.0:
 			modulate = Color.WHITE
-	if _done:
-		# 攻城 / 砸墙中的敌人不移动，但会反击附近的我方单位
-		if sieging or hold_position:
-			# 砸墙时至少按一格距离找目标（倭刀船自身射程只有 0.7）
-			var reach := attack_range
-			if hold_position:
-				reach = maxf(attack_range, 2.1)
-			var victim = _find_unit(reach)
-			if victim != null:
-				_attack_timer -= delta
-				if _attack_timer <= 0.0:
-					_attack_timer = attack_interval
-					_attack(victim)
-			queue_redraw()
-		return
 
-	# 水面摇晃
-	_bob_time += delta
-	if _sprite != null:
-		_sprite.rotation = sin(_bob_time * 1.3) * 0.03
-		_sprite.position.y = _sprite_y_offset + sin(_bob_time * 2.0) * 0.02
-
+	# 燃烧、减速、加速这些状态与“在走路 / 在攻城”无关，统一先结算。
 	if _burn_time > 0.0:
 		_burn_time -= delta
 		_apply_damage(_burn_dps * delta, false)
@@ -375,6 +355,31 @@ func _process(delta: float) -> void:
 		if _buff_time <= 0.0:
 			_buff_move_now = 1.0
 			_buff_attack_now = 1.0
+
+	if _done:
+		# 攻城 / 砸墙中的敌人不移动，但会反击、也会照常燃烧和投弹
+		if sieging or hold_position:
+			var reach := attack_range
+			if hold_position:
+				reach = maxf(attack_range, 2.1)
+			var victim = _find_unit(reach)
+			if victim != null:
+				_sprite.flip_h = (victim.position - position).x < 0.0
+				_attack_timer -= delta * _attack_speed()
+				if _attack_timer <= 0.0:
+					_attack_timer = attack_interval
+					if enemy_type == Type.BOMB:
+						_bombard(victim)
+					else:
+						_attack(victim)
+			queue_redraw()
+		return
+
+	# 水面摇晃
+	_bob_time += delta
+	if _sprite != null:
+		_sprite.rotation = sin(_bob_time * 1.3) * 0.03
+		_sprite.position.y = _sprite_y_offset + sin(_bob_time * 2.0) * 0.02
 
 	# 冲锋船：给附近的敌人加速，自己不攻击。
 	if enemy_type == Type.CHARGE:
