@@ -1704,70 +1704,32 @@ func _apply_ghost(mouse_local: Vector2) -> void:
 func _update_route_preview(cell: Vector2i) -> void:
 	if board == null:
 		return
-	var goals := {}
-	var old_lens := {}
+	# 只报“离这次悬停最近的那个出生点”的绕路格数：
+	# 把所有出生点的差值加在一起会把 8 个 +1 说成“多走 8 格”。
+	var best_dist := 1 << 30
+	var best_delta := 0
 	for spawn in board.spawn_cells:
-		goals[spawn] = _route_goal(spawn)
-		old_lens[spawn] = board.find_path(spawn, goals[spawn]).size()
-	var total_delta := 0
-	for spawn in board.spawn_cells:
-		var new_cells := _preview_path(spawn, goals[spawn], cell)
-		if new_cells.size() < 2:
-			# 堵死了：按“原地砸墙”处理，长度差不计入
+		var goal: Vector2i = _route_goal(spawn)
+		var old_len: int = board.find_path(spawn, goal).size()
+		if old_len < 2:
 			continue
-		var delta: int = new_cells.size() - int(old_lens[spawn])
-		total_delta += delta
-
-	# 预测线已移除：只保留长度差提示
+		var new_cells := _preview_path(spawn, goal, cell)
+		if new_cells.size() < 2:
+			# 这条路被彻底封死：按“原地砸墙”处理，不算绕路
+			continue
+		var dist: int = board.hex_distance(spawn, cell)
+		if dist < best_dist:
+			best_dist = dist
+			best_delta = new_cells.size() - old_len
 	_ghost_paths = []
-	_ghost_delta = total_delta
+	_ghost_delta = best_delta
 	_board_view.ghost_paths = []
 	_board_view.queue_redraw()
-
-	if _ghost_delta > 0 and not _seen_detour_hint:
-		_seen_detour_hint = true
-		_preview_cell = cell
-		_last_preview_toast = _elapsed
-		_center_toast_show("敌人被你逼得绕远了（多走 %d 格）" % _ghost_delta, 1.6)
-	elif cell != _preview_cell and _ghost_delta != 0 and _elapsed - _last_preview_toast > 0.6:
-		_preview_cell = cell
-		_last_preview_toast = _elapsed
-		if _ghost_delta > 0:
-			_center_toast_show("放下后：敌人多走 %d 格" % _ghost_delta, 1.2)
-		else:
-			_center_toast_show("放下后：敌人少走 %d 格" % absi(_ghost_delta), 1.2)
 
 
 ## 预览用的寻路：把 blocked 当成障碍，但不真的占用棋盘（避免敌人跟着改道）。
 func _preview_path(from: Vector2i, goal: Vector2i, blocked: Vector2i) -> Array[Vector2i]:
-	if from == blocked:
-		return []
-	var came := {from: from}
-	var queue: Array[Vector2i] = [from]
-	var found := false
-	while not queue.is_empty():
-		var cur: Vector2i = queue.pop_front()
-		if cur == goal:
-			found = true
-			break
-		for n in board.neighbors(cur):
-			if came.has(n) or not board.is_inside(n) or board.is_removed(n):
-				continue
-			if n == blocked:
-				continue
-			if board.is_blocked(n) and n != goal:
-				continue
-			came[n] = cur
-			queue.append(n)
-	if not found:
-		return []
-	var path: Array[Vector2i] = []
-	var node := goal
-	while node != from:
-		path.push_front(node)
-		node = came[node]
-	path.push_front(from)
-	return path
+	return board.find_path_excluding(from, goal, blocked)
 
 
 func _clear_route_preview() -> void:
