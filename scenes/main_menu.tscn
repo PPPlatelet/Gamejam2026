@@ -163,7 +163,7 @@ color = Color(0.8, 0.66, 0.42, 0.45)
 
 [node name="MenuButtons" type="VBoxContainer" parent="."]
 offset_left = 138.0
-offset_top = 466.0
+offset_top = 410.0
 offset_right = 518.0
 offset_bottom = 686.0
 theme_override_constants/separation = 14
@@ -173,6 +173,42 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(380, 64)
 layout_mode = 2
 focus_neighbor_top = NodePath("../QuitButton")
+focus_neighbor_bottom = NodePath("../Level2Button")
+theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
+theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_font_sizes/font_size = 27
+theme_override_styles/normal = SubResource("SB_btn_normal")
+theme_override_styles/hover = SubResource("SB_btn_hover")
+theme_override_styles/pressed = SubResource("SB_btn_pressed")
+theme_override_styles/focus = SubResource("SB_btn_focus")
+text = "第一关 · 水寨夜战"
+alignment = 0
+
+[node name="Level2Button" type="Button" parent="MenuButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 64)
+layout_mode = 2
+focus_neighbor_top = NodePath("../StartButton")
+focus_neighbor_bottom = NodePath("../Level3Button")
+theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
+theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_font_sizes/font_size = 27
+theme_override_styles/normal = SubResource("SB_btn_normal")
+theme_override_styles/hover = SubResource("SB_btn_hover")
+theme_override_styles/pressed = SubResource("SB_btn_pressed")
+theme_override_styles/focus = SubResource("SB_btn_focus")
+text = "第二关 · 三桥渡河"
+alignment = 0
+
+[node name="Level3Button" type="Button" parent="MenuButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 64)
+layout_mode = 2
+focus_neighbor_top = NodePath("../Level2Button")
 focus_neighbor_bottom = NodePath("../DemoButton")
 theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
@@ -183,14 +219,14 @@ theme_override_styles/normal = SubResource("SB_btn_normal")
 theme_override_styles/hover = SubResource("SB_btn_hover")
 theme_override_styles/pressed = SubResource("SB_btn_pressed")
 theme_override_styles/focus = SubResource("SB_btn_focus")
-text = "开始游戏"
+text = "第三关 · 反推滩头"
 alignment = 0
 
 [node name="DemoButton" type="Button" parent="MenuButtons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(380, 64)
 layout_mode = 2
-focus_neighbor_top = NodePath("../StartButton")
+focus_neighbor_top = NodePath("../Level3Button")
 focus_neighbor_bottom = NodePath("../CreditsButton")
 theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
@@ -243,9 +279,9 @@ alignment = 0
 [node name="Toast" type="Label" parent="."]
 unique_name_in_owner = true
 offset_left = 140.0
-offset_top = 790.0
+offset_top = 890.0
 offset_right = 900.0
-offset_bottom = 830.0
+offset_bottom = 930.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.95, 0.83, 0.58, 1)
 theme_override_fonts/font = SubResource("SystemFont_sans")

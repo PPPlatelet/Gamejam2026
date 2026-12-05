@@ -5,6 +5,9 @@ extends Node2D
 ##   炮船炮弹 —— 落地范围伤害，有概率对主目标一击必杀。
 
 const BOOM_SCENE := preload("res://scenes/entities/boom.tscn")
+const FX_BURST := preload("res://assets/fx/burst.png")
+const FX_DROPS := preload("res://assets/fx/drops.png")
+const FIRE_ARROW_TEXTURE := preload("res://art/fx/fire_arrow.png")
 
 enum Kind { ROCKET, SHELL }
 
@@ -16,6 +19,21 @@ var _burn_dps := 0.0
 var _burn_time := 0.0
 var _aoe_radius := 0.0
 var _instakill := 0.0
+var _arrow: Sprite2D
+
+
+func _ready() -> void:
+	_ensure_arrow()
+
+
+func _ensure_arrow() -> void:
+	if _arrow != null:
+		return
+	_arrow = Sprite2D.new()
+	_arrow.texture = FIRE_ARROW_TEXTURE
+	_arrow.scale = Vector2(0.0013, 0.0013)
+	_arrow.visible = false
+	add_child(_arrow)
 
 
 func setup_rocket(target: Node2D, damage: float, burn_dps: float, burn_time: float) -> void:
@@ -25,6 +43,9 @@ func setup_rocket(target: Node2D, damage: float, burn_dps: float, burn_time: flo
 	_burn_dps = burn_dps
 	_burn_time = burn_time
 	_speed = 16.0
+	_ensure_arrow()
+	if _arrow != null:
+		_arrow.visible = true
 	queue_redraw()
 
 
@@ -58,6 +79,7 @@ func _hit() -> void:
 		if is_instance_valid(_target):
 			_target.take_damage(_damage)
 			_target.apply_burn(_burn_dps, _burn_time)
+			Fx.play(get_parent(), _target.position, FX_DROPS, 0.95, 0.7, 0.35)
 	else:
 		var impact: Vector2 = _target.position
 		if is_instance_valid(_target) and randf() < _instakill:
@@ -70,15 +92,16 @@ func _hit() -> void:
 		boom.radius = _aoe_radius
 		get_parent().add_child(boom)
 		boom.position = impact
+		Fx.play(get_parent(), impact, FX_BURST, _aoe_radius * 1.5, 0.5, 0.45)
 	queue_free()
 
 
 func _draw() -> void:
 	if _kind == Kind.ROCKET:
-		draw_line(Vector2(-0.65, 0.0), Vector2.ZERO, Color(1.0, 0.60, 0.20, 0.40), 0.08, true)
-		draw_circle(Vector2.ZERO, 0.20, Color(1.0, 0.55, 0.20, 0.30))
-		draw_circle(Vector2.ZERO, 0.09, Color(1.0, 0.86, 0.55))
+		# 火箭弹用「火矢」贴图，这里只留一点淡淡的光晕
+		draw_circle(Vector2.ZERO, 0.18, Color(1.0, 0.55, 0.20, 0.18))
 	else:
-		draw_line(Vector2(-0.75, 0.0), Vector2.ZERO, Color(0.45, 0.38, 0.55, 0.35), 0.12, true)
-		draw_circle(Vector2.ZERO, 0.24, Color(0.40, 0.33, 0.50, 0.35))
-		draw_circle(Vector2.ZERO, 0.13, Color(0.80, 0.75, 0.92))
+		# 和敌方炸弹船同款：墨色炸弹 + 尾迹
+		draw_circle(Vector2.ZERO, 0.22, Color(0.12, 0.11, 0.10))
+		draw_circle(Vector2(-0.30, 0.0), 0.12, Color(0.40, 0.32, 0.25, 0.5))
+		draw_circle(Vector2(-0.52, 0.0), 0.06, Color(0.95, 0.55, 0.15, 0.35))

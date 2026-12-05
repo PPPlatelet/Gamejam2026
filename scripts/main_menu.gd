@@ -1,11 +1,5 @@
 extends Control
 
-## 开始菜单 —— 先做占位版，后面按正式视觉再换。
-##
-## 现在有：缓慢推镜的背景、标题、三个按钮（开始游戏 / 制作名单 / 退出游戏）。
-## 点「开始游戏」淡出到黑，再进入 res://scenes/game.tscn。
-## 制作名单目前只弹一行占位提示。
-
 const GAME_SCENE := "res://scenes/game.tscn"
 const BACKGROUND := "res://opening/02_shattered_land.png"
 const BASE_ZOOM := 1.04
@@ -32,7 +26,9 @@ func _ready() -> void:
 	var open_tween := create_tween()
 	open_tween.tween_property(_curtain, "modulate:a", 0.0, 1.2).set_trans(Tween.TRANS_SINE)
 
-	_start_button.pressed.connect(_start_game)
+	_start_button.pressed.connect(_start_level.bind(GAME_SCENE))
+	%Level2Button.pressed.connect(_start_level.bind("res://scenes/game_level2.tscn"))
+	%Level3Button.pressed.connect(_start_level.bind("res://scenes/game_level3.tscn"))
 	%DemoButton.pressed.connect(_start_demo)
 	_credits_button.pressed.connect(_show_credits)
 	_quit_button.pressed.connect(_quit_game)
@@ -62,18 +58,20 @@ func _fit_background() -> void:
 	_bg.pivot_offset = size * 0.5
 
 
-func _start_game() -> void:
+func _start_level(scene_path: String) -> void:
 	if _starting:
 		return
 	_starting = true
 	_start_button.disabled = true
+	%Level2Button.disabled = true
+	%Level3Button.disabled = true
 	%DemoButton.disabled = true
 	_credits_button.disabled = true
 	_quit_button.disabled = true
 	var fade := create_tween()
 	fade.tween_property(_curtain, "modulate:a", 1.0, 0.8).set_trans(Tween.TRANS_SINE)
 	await fade.finished
-	get_tree().change_scene_to_file(GAME_SCENE)
+	get_tree().change_scene_to_file(scene_path)
 
 
 func _start_demo() -> void:

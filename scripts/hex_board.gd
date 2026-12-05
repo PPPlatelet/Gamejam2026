@@ -102,7 +102,7 @@ func neighbors(cell: Vector2i) -> Array[Vector2i]:
 
 
 func to_cube(cell: Vector2i) -> Vector3i:
-	var q := cell.x - (cell.y - (cell.y & 1)) / 2
+	var q := cell.x - int((cell.y - (cell.y & 1)) / 2.0)
 	return Vector3i(q, cell.y, -q - cell.y)
 
 
@@ -123,7 +123,7 @@ func world_to_cell(local_position: Vector2) -> Vector2i:
 	var q := (sqrt(3.0) / 3.0) * p.x - p.y / 3.0
 	var r := (2.0 / 3.0) * p.y
 	var axial := _cube_round(q, r)
-	var column := axial.x + (axial.y - (axial.y & 1)) / 2
+	var column := axial.x + int((axial.y - (axial.y & 1)) / 2.0)
 	return Vector2i(column, axial.y)
 
 
@@ -144,11 +144,23 @@ func _cube_round(q: float, r: float) -> Vector2i:
 
 ## A* 寻路，返回从 start 到 goal 的格子序列（含首尾）；走不通返回空数组。
 ## 每次移动一格，所以这就是「最短路径」。
+func _cell_before(a: Vector2i, b: Vector2i) -> bool:
+	if a.y != b.y:
+		return a.y < b.y
+	return a.x < b.x
+
+
 func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
+	return find_path_excluding(start, goal, Vector2i(-99999, -99999))
+
+
+## 同 find_path，但额外把 extra 当成障碍（不修改棋盘状态）。
+## 悬停预览走这条，保证与实际行军用同一套起点、终点与障碍判定。
+func find_path_excluding(start: Vector2i, goal: Vector2i, extra: Vector2i) -> Array[Vector2i]:
 	var path: Array[Vector2i] = []
 	if not is_inside(start) or not is_inside(goal):
 		return path
-	if is_blocked(start) or is_blocked(goal):
+	if is_blocked(start) or is_blocked(goal) or start == extra or goal == extra:
 		return path
 	if start == goal:
 		path.append(start)
@@ -165,7 +177,8 @@ func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 			var f: int = f_score[open[i]]
 			var best_f: int = f_score[open[best_index]]
 			# 同样长短的路随机挑一条，避免所有敌人走同一条线。
-			if f < best_f or (f == best_f and randf() < 0.5):
+			# 等长路线固定选 (y 小, x 小) 的，保证预览与实际一致
+			if f < best_f or (f == best_f and _cell_before(open[i], open[best_index])):
 				best_index = i
 		var current: Vector2i = open[best_index]
 		open.remove_at(best_index)
@@ -181,7 +194,7 @@ func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 
 		var current_g: int = g_score[current]
 		for neighbor in neighbors(current):
-			if is_blocked(neighbor):
+			if neighbor == extra or is_blocked(neighbor):
 				continue
 			var tentative := current_g + 1
 			if tentative < int(g_score.get(neighbor, 1000000)):

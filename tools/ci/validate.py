@@ -66,7 +66,7 @@ def main():
     else:
         print('SKIP main scene: starter project has no run/main_scene yet.')
     # Load the major entry scenes independently; opening alone cannot reach gameplay.
-    for name in ('main_menu', 'game', 'game_over'):
+    for name in ('main_menu', 'game', 'game_level2', 'game_level3', 'game_over'):
         if (ROOT / f'scenes/{name}.tscn').exists():
             run(f'scene-{name}', base + [f'res://scenes/{name}.tscn', '--quit-after', '10'], 45)
     print('CI_OK: LFS, import and available scene startup checks passed.')

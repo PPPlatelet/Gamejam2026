@@ -23,10 +23,15 @@ func set_arrived(count: int) -> void:
 	_stats_label.text = "共 %d 个敌人抵达基地" % count
 
 
-## 撑满 15 分钟：把页面切成胜利版。
+func set_morale_defeat(morale: float, threshold: float) -> void:
+	_title.text = "士气不足"
+	_hint.text = "守到了最后一刻，但士气未达到通关要求"
+	_stats_label.text = "最终士气 %.1f / 目标 %.1f" % [morale, threshold]
+
+
 func set_victory(kills: int) -> void:
-	_title.text = "守住了"
-	_hint.text = "潮水退去，寨门还立着"
+	_title.text = "寨门破了"
+	_hint.text = "援军未至，你守到了最后一刻 · 本关通过"
 	_stats_label.text = "共击沉 %d 艘敌船" % kills
 	_retry_button.text = "再守一次"
 
