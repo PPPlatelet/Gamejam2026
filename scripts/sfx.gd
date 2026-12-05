@@ -77,7 +77,6 @@ func play(kind: String, offset_db := 0.0) -> void:
 	player.stream = stream
 	player.pitch_scale = randf_range(pitch_range.x, pitch_range.y)
 	player.volume_db = float(VOLUME.get(kind, -6.0)) + offset_db + randf_range(-1.5, 1.0)
-	print("SFXPLAY ", kind, " ", stream.resource_path.get_file() if stream.resource_path != "" else "?")
 	player.play()
 
 
