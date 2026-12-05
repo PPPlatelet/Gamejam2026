@@ -164,6 +164,8 @@ const ICON_COMMAND := preload("res://assets/ui/icon_command.png")
 @export var elite_cap := 0.50
 @export var enemy_hp_growth := 0.85
 @export var enemy_atk_growth := 0.25
+## 敌人攻击力整体倍率（第一关调高，让漏怪和近战更疼）
+@export var enemy_attack_scale := 1.0
 @export var min_per_boost_time := 300.0
 ## 单位造价倍率（第二关可以整体便宜一些）
 @export var unit_cost_scale := 1.0
@@ -2385,7 +2387,7 @@ func _spawn_enemy(type := -1, from_cell := Vector2i(-1, -1), group := "") -> voi
 	enemy.died.connect(_on_enemy_died)
 	_board_view.add_child(enemy)
 	enemy.set_max_hp(enemy.max_hp * (enemy_max_hp / 40.0) * _dynamic_hp_mult())
-	enemy.attack_mult = _dynamic_atk_mult()
+	enemy.attack_mult = _dynamic_atk_mult() * enemy_attack_scale
 	enemy.setup(points, enemy.speed_cells)
 	enemy.speed *= _rng.randf_range(0.85, 1.15) * enemy_speed_scale
 	enemy.waypoint = waypoint

@@ -13,13 +13,12 @@ extends Control
 ##   await card.finished
 
 signal finished
-## Esc 主动跳过时额外发一次，序章用它一次性退出全部片段
+## Esc 主动跳过时额外发一次
 signal skipped
 
-const DATA := preload("res://scripts/cutscene_data.gd")
 const CHAPTERS := preload("res://scripts/vn_chapters.gd")
 
-## 历史蒙太奇只在本次运行里播一次
+## 序章只在本次运行里播一次
 static var intro_played := false
 
 @onready var _art: TextureRect = $Art
@@ -46,10 +45,8 @@ func play(key: String) -> void:
 		pages = chapter.get("pages", [])
 		title = str(chapter.get("title", ""))
 	else:
-		var seg: Dictionary = DATA.SEGMENTS.get(key, {})
-		image = str(seg.get("image", ""))
-		title = str(seg.get("title", ""))
-		pages = seg.get("pages", [])
+		push_warning("cutscene: 没有片段 " + key)
+		return
 	_title.text = title
 	if image != "":
 		_set_image(image)
@@ -122,13 +119,16 @@ func _ready() -> void:
 	_hint.modulate.a = 0.8
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if _done:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_skip()
+		get_viewport().set_input_as_handled()
 		return
-	if event is InputEventMouseButton and event.pressed:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		advance()
+		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		advance()
+		get_viewport().set_input_as_handled()
