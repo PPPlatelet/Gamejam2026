@@ -23,6 +23,7 @@ VN="*res://scripts/vn_manager.gd"
 Music="*res://scripts/music.gd"
 Sfx="*res://scripts/sfx.gd"
 Progress="*res://scripts/progress.gd"
+Dev="*res://scripts/dev_panel.gd"
 
 [audio]
 

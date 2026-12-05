@@ -34,6 +34,7 @@
 | 路径 / 目录 | 持有者 | 开始 | 预计释放 | 状态 |
 |---|---|---|---|---|
 | 例：`scripts/game.gd` | DSH | 2026-11-30 20:45 | 21:30 | 进行中 |
+| `audio/sfx/`、`scripts/sfx.gd`、`default_bus_layout.tres`、`project.godot` 的 autoload/audio 段、`unit.gd`/`enemy.gd` 开火处 | DSH | 2026-12-05 19:05 | 19:30 | ✅ 已释放 |
 
 > 规则：同一路径同一时刻只能有一个持有者。释放时把「状态」改成 ✅，不要删行。
 
@@ -49,6 +50,12 @@
 ## 4. 交接日志
 
 <!-- 新的写在最上面；格式：时间 · 谁（一句话结论） -->
+
+### 2026-12-05 19:20 · DSH
+
+- 做了：战斗音效落地。`audio/sfx/*.wav` 共 8 个（炮声 ×3 / 火矢 ×3 / 弓弦 ×2），由 `tools/make_sfx.py` 用 numpy 程序化合成（无第三方采样）；新增 `scripts/sfx.gd`（自动加载 `Sfx`）与 `default_bus_layout.tres`（Master 挂限幅器 + SFX 总线）；`unit.gd` 开火处分炮船/火箭船，`enemy.gd` 弓手接 `bow`。
+- 没做：没动数值与关卡；没把新整包覆盖到根目录的 `examin.exe`/`examin.pck`（新整包只在 `build/examin.exe`，156MB pck）。
+- 对方需知道：`Sfx` 音量/音高/最小间隔常量在 `scripts/sfx.gd` 顶部，嫌吵就调 `VOLUME`；要换成真实采样，直接替换 `audio/sfx/` 下同名文件即可，代码无需改。
 
 ### 2026-11-30 20:45 · DSH
 
