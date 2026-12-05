@@ -172,6 +172,7 @@ var _slow_time := 0.0
 var _attack_timer := 0.0
 ## 正在追我方单位（全图索敌）。
 var chasing := false
+var chase_target_cell := Vector2i(-1, -1)
 var chase_cell := Vector2i(-1, -1)
 var _wait_time := 0.0
 var _jitter := 0.0

@@ -1,13 +1,9 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="2_vignette"]
 
-[sub_resource type="SystemFont" id="SystemFont_serif"]
-font_names = PackedStringArray("Source Han Serif SC", "Noto Serif CJK SC", "STZhongsong", "SimSun", "Microsoft YaHei UI")
-
-[sub_resource type="SystemFont" id="SystemFont_sans"]
-font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC")
+[ext_resource type="FontFile" path="res://fonts/NotoSerifSC-VF.ttf" id="song"]
 
 [sub_resource type="ShaderMaterial" id="Mat_vignette"]
 shader = ExtResource("2_vignette")
@@ -143,7 +139,7 @@ offset_right = 900.0
 offset_bottom = 182.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.83, 0.7, 0.45, 0.88)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 18
 text = "六 边 形   ·   塔 防"
 vertical_alignment = 1
@@ -159,7 +155,7 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.72)
 theme_override_constants/shadow_offset_x = 3
 theme_override_constants/shadow_offset_y = 4
 theme_override_constants/shadow_outline_size = 8
-theme_override_fonts/font = SubResource("SystemFont_serif")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 104
 text = "水寨夜战"
 vertical_alignment = 1
@@ -171,7 +167,7 @@ offset_right = 800.0
 offset_bottom = 364.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.84, 0.72, 0.48, 0.95)
-theme_override_fonts/font = SubResource("SystemFont_serif")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 30
 text = "永 昌 堡 · 桥 洞 里 有 明 天"
 vertical_alignment = 1
@@ -200,7 +196,7 @@ focus_neighbor_bottom = NodePath("../Level2Button")
 theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("SB_btn_normal")
 theme_override_styles/hover = SubResource("SB_btn_hover")
@@ -218,7 +214,7 @@ focus_neighbor_bottom = NodePath("../Level3Button")
 theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("SB_btn_normal")
 theme_override_styles/hover = SubResource("SB_btn_hover")
@@ -236,7 +232,7 @@ focus_neighbor_bottom = NodePath("../DemoButton")
 theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("SB_btn_normal")
 theme_override_styles/hover = SubResource("SB_btn_hover")
@@ -254,7 +250,7 @@ focus_neighbor_bottom = NodePath("../CreditsButton")
 theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("SB_btn_normal")
 theme_override_styles/hover = SubResource("SB_btn_hover")
@@ -272,7 +268,7 @@ focus_neighbor_bottom = NodePath("../QuitButton")
 theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("SB_btn_normal")
 theme_override_styles/hover = SubResource("SB_btn_hover")
@@ -290,7 +286,7 @@ focus_neighbor_bottom = NodePath("../StartButton")
 theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("SB_btn_normal")
 theme_override_styles/hover = SubResource("SB_btn_hover")
@@ -307,7 +303,7 @@ offset_right = 900.0
 offset_bottom = 930.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.95, 0.83, 0.58, 1)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 18
 text = "制作名单：占位，正式版再补。"
 vertical_alignment = 1
@@ -321,7 +317,7 @@ offset_right = 760.0
 offset_bottom = -36.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.88, 0.86, 0.8, 0.42)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 15
 text = "v0.3 · 2026 开源游戏大赛参赛作品"
 vertical_alignment = 1
@@ -337,7 +333,7 @@ offset_right = -64.0
 offset_bottom = -36.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.88, 0.86, 0.8, 0.42)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 15
 text = "↑ ↓ 选择　·　Enter 确认"
 horizontal_alignment = 2

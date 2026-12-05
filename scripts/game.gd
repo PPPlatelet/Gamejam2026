@@ -199,13 +199,14 @@ const ICON_COMMAND := preload("res://assets/ui/icon_command.png")
 @export var wave_scale := 0.9
 ## 敌人统一从这个格子出生（列, 行，从 0 开始）。棋盘上被删掉/挡住时会自动就近找一个。
 @export var spawn_cell := Vector2i(15, 1)
-## 基地（船坞）所在格：列, 行，从 0 开始。默认 F5。
+## 基地（船坞）所在格：列, 行，从 0 开始。默认 E4。
 @export var base_cell := Vector2i(4, 3)
 ## 基地占的几格：D4、E4、F3（E4 作为寻路主目标）。
 @export var base_cells: Array[Vector2i] = [Vector2i(3, 3), Vector2i(4, 3), Vector2i(5, 2)]
 
 @export_group("格子")
-## 直接删掉的格子编号区间，编号沿用旧的「行 × 列数 + 列 + 1」行优先编号。
+## 旧地图使用固定 18 列的行优先编号，窗口宽度只影响可见棋盘。
+const MAP_NUMBERING_COLUMNS := 18
 @export var removed_cell_ranges := [[10, 18], [26, 26], [32, 32], [41, 41]]
 ## 删完之后再补回来的格子（列, 行，从 0 开始）。
 ## 当前补的是 I4~R4 上面一行（I3~R3）+ A9 上方一格（A8）+ B8 上方一格（B7）。
@@ -763,7 +764,7 @@ func _nearest_base_cell(from: Vector2i) -> Vector2i:
 	var best := board.base_cell
 	var best_distance := 1.0e9
 	for cell in base_cells:
-		if board.is_removed(cell):
+		if not board.is_inside(cell) or board.is_removed(cell):
 			continue
 		var distance := float(board.hex_distance(from, cell))
 		if distance < best_distance:
@@ -787,7 +788,7 @@ func _is_spawnable(cell: Vector2i) -> bool:
 		return false
 	if allow_full_block:
 		return true
-	return not board.find_path(cell, board.base_cell).is_empty()
+	return not _objective_path(cell).is_empty()
 
 
 func _play_area() -> Rect2:
@@ -870,7 +871,7 @@ func _add_obstacles() -> void:
 	for cell in candidates:
 		if placed >= obstacle_count:
 			break
-		if cell == board.base_cell or board.spawn_cells.has(cell) or free_cells.has(cell):
+		if cell == board.base_cell or _is_base_cell(cell) or cell == unit_spawn_cell or board.spawn_cells.has(cell) or free_cells.has(cell):
 			continue
 		# 障碍物可以出现在任意位置（不再只贴边），但不能堵死敌人的路
 		if board.is_blocked(cell) or not _can_block(cell):
@@ -894,13 +895,12 @@ func _shuffle(items: Array) -> void:
 
 ## 直接删掉一部分格子：这些格子不参与寻路、放船、悬停和编号。
 func _remove_cells() -> void:
-	var total := board.columns * board.rows
 	for pair in removed_cell_ranges:
 		for number in range(int(pair[0]), int(pair[1]) + 1):
 			var index: int = number - 1
-			if index < 0 or index >= total:
-				continue
-			board.remove_cell(Vector2i(index % board.columns, index / board.columns))
+			var cell := Vector2i(index % MAP_NUMBERING_COLUMNS, index / MAP_NUMBERING_COLUMNS)
+			if index >= 0 and board.is_inside(cell):
+				board.remove_cell(cell)
 
 	# 左侧阶梯边界：每行从第几列开始（照手绘图的格子）。
 	# 行 0 从 J1（第 9 列）开始，行 1 从 H2（第 7 列），依此类推。
@@ -951,16 +951,17 @@ func _try_build(cell: Vector2i, type := 0, from_base := false) -> bool:
 		_center_toast_show("粮草不足：%s 需要 %d" % [stats.name, int(round(_unit_cost(stats)))])
 		return false
 
+	var route := PackedVector2Array()
+	var spawn_from := _deployment_origin()
+	if from_base:
+		var cells := _deployment_route(cell)
+		if cells.is_empty():
+			_toast("从基地到这里没有可走的路")
+			return false
+		for path_cell in cells.slice(1):
+			route.append(board.cell_center(path_cell))
 	_command -= command_cost
 	_supplies -= _unit_cost(stats)
-	var route := PackedVector2Array()
-	var spawn_from: Vector2i = unit_spawn_cell if unit_spawn_cell != Vector2i(-1, -1) else board.base_cell
-	if from_base:
-		for path_cell in board.find_path(spawn_from, cell):
-			if path_cell != spawn_from:
-				route.append(board.cell_center(path_cell))
-		if route.is_empty():
-			route.append(board.cell_center(cell))
 	board.block(cell, "unit")
 	var unit = UNIT_SCENE.instantiate()
 	unit.art_style = unit_art_style
@@ -1258,7 +1259,7 @@ func _refresh_dock_ui() -> void:
 	_dock_panel.visible = true
 	var repairing: bool = _repairing_cell == cell and unit.hp < unit.max_hp
 	_dock_repair_button.text = "修复中…" if repairing else "修复 %d粮草" % int(REPAIR_COST)
-	_dock_repair_button.disabled = unit.hp >= unit.max_hp or _supplies < REPAIR_COST
+	_dock_repair_button.disabled = repairing or unit.hp >= unit.max_hp or _supplies < REPAIR_COST
 	_dock_scrap_button.text = "拆除 +%d" % _scrap_refund(unit)
 
 
@@ -1271,7 +1272,7 @@ func _on_dock_repair() -> void:
 	if _dock_unit_cell == Vector2i(-1, -1) or not _unit_nodes.has(_dock_unit_cell):
 		return
 	var unit = _unit_nodes[_dock_unit_cell]
-	if not is_instance_valid(unit) or unit.hp >= unit.max_hp:
+	if not is_instance_valid(unit) or unit.is_moving() or unit.hp >= unit.max_hp or _repairing_cell == _dock_unit_cell:
 		return
 	if _supplies < REPAIR_COST:
 		_center_toast_show("粮草不足：修复需要 %d" % int(REPAIR_COST))
@@ -1526,14 +1527,13 @@ func _update_stuck_enemies(delta: float) -> void:
 		_stuck_positions[key] = enemy.position
 		if last.x > 9000.0:
 			continue
-		if moved > 0.08:
+		if moved > 0.08 or (enemy.chasing and enemy._find_unit(enemy.attack_range) != null):
 			continue
 		# 卡住了：重算
 		var cell := board.world_to_cell(enemy.position)
 		if not board.is_inside(cell):
 			continue
-		var goal := _route_goal(cell)
-		var path := board.find_path(cell, goal)
+		var path := _objective_path(cell)
 		if path.size() > 1:
 			enemy._done = false
 			enemy.chasing = false
@@ -1563,7 +1563,7 @@ func _update_breakthrough(delta: float) -> void:
 		var cell := board.world_to_cell(enemy.position)
 		if not board.is_inside(cell):
 			continue
-		var path := board.find_path(cell, _route_goal(cell))
+		var path := _objective_path(cell)
 		if path.size() > 1:
 			enemy.hold_position = false
 			enemy._done = false
@@ -1695,7 +1695,6 @@ func _enter_place_mode(type: int) -> void:
 	_ghost_unit.setup(type)
 	_ghost_unit.modulate = Color(1, 1, 1, 0.65)
 	_board_view.add_child(_ghost_unit)
-	_ghost_unit.remove_from_group("units")
 	# 必须在进树之后再关，否则会被 _process 自动开启。
 	_ghost_unit.set_process(false)
 	_board_view.show_grid = true
@@ -1736,11 +1735,12 @@ func _apply_ghost(mouse_local: Vector2) -> void:
 	if _ghost_unit == null or not is_instance_valid(_ghost_unit):
 		return
 	var cell := board.world_to_cell(mouse_local)
-	var cost: float = _unit_cost(UnitClass.STATS[_place_type]) if _place_type >= 0 else 0.0
+	var stats: Dictionary = UnitClass.STATS[_place_type]
 	if board.is_inside(cell) and not board.is_removed(cell):
 		_ghost_unit.position = board.cell_center(cell)
 		_board_view.hover_cell = cell
-		var valid := _can_place(cell) and _supplies >= cost
+		var affordable := _supplies >= _unit_cost(stats) and _command >= float(stats.get("command_cost", 0.0))
+		var valid := affordable and _can_place(cell)
 		_board_view.hover_valid = valid
 		_ghost_unit.modulate = Color(1.0, 0.55, 0.55, 0.65) if not valid else Color(1, 1, 1, 0.65)
 		if valid:
@@ -1763,11 +1763,10 @@ func _update_route_preview(cell: Vector2i) -> void:
 	var best_dist := 1 << 30
 	var best_delta := 0
 	for spawn in board.spawn_cells:
-		var goal: Vector2i = _route_goal(spawn)
-		var old_len: int = board.find_path(spawn, goal).size()
+		var old_len := _objective_path(spawn).size()
 		if old_len < 2:
 			continue
-		var new_cells := _preview_path(spawn, goal, cell)
+		var new_cells := _objective_path(spawn, cell)
 		if new_cells.size() < 2:
 			# 这条路被彻底封死：按“原地砸墙”处理，不算绕路
 			continue
@@ -1781,12 +1780,6 @@ func _update_route_preview(cell: Vector2i) -> void:
 	_ghost_delta = best_delta
 	_board_view.ghost_paths = []
 	_board_view.queue_redraw()
-
-
-## 预览用的寻路：与真实行军共用起点 / 终点 / 障碍判定，只额外把 blocked 当作障碍，
-## 不修改棋盘状态（避免敌人跟着改道）。
-func _preview_path(from: Vector2i, goal: Vector2i, blocked: Vector2i) -> Array[Vector2i]:
-	return board.find_path_excluding(from, goal, blocked)
 
 
 func _clear_route_preview() -> void:
@@ -1814,9 +1807,10 @@ func _try_place(cell: Vector2i) -> void:
 	_try_build(cell, type, true)
 
 
-func _point_over_unit_buttons() -> bool:
-	for button in _place_buttons.values():
-		if button.get_rect().has_point(button.get_local_mouse_position()):
+func _point_over_unit_buttons(viewport_position := get_viewport().get_mouse_position()) -> bool:
+	for button: BaseButton in _place_buttons.values():
+		var local := button.get_global_transform_with_canvas().affine_inverse() * viewport_position
+		if button.is_visible_in_tree() and Rect2(Vector2.ZERO, button.size).has_point(local):
 			return true
 	return false
 
@@ -1893,6 +1887,7 @@ func _finish_drag() -> void:
 		return
 	tower.set_held(false)
 	if valid and target_cell != from_cell and board.is_inside(target_cell):
+		tower.position = board.cell_center(from_cell)
 		if _try_move_unit(from_cell, target_cell):
 			return
 	tower.move_to(board.cell_center(from_cell), 0.18)
@@ -1939,16 +1934,29 @@ func _can_drop(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 		return false
 	if board.is_removed(to_cell):
 		return false
-	if to_cell == board.base_cell or board.spawn_cells.has(to_cell):
+	if board.spawn_cells.has(to_cell) or _unit_nodes.has(to_cell):
 		return false
 	if board.is_blocked(to_cell):
 		return false
 	if _enemy_near(to_cell):
 		return false
-	var distance := board.hex_distance(from_cell, to_cell)
-	if _command < distance * move_cost_per_cell:
-		return false
-	return _can_move_unit(from_cell, to_cell)
+	var route := _move_route(from_cell, from_cell, to_cell)
+	return route.size() > 1 and _command >= (route.size() - 1) * move_cost_per_cell
+
+
+## 预览和下令都按实际航线计费。寻路期间临时放开这艘船自己的预留格。
+func _move_route(from_cell: Vector2i, start_cell: Vector2i, to_cell: Vector2i) -> Array[Vector2i]:
+	var tower = _unit_nodes[from_cell]
+	var reservations := {}
+	for cell in [from_cell, tower.travel_origin]:
+		if board.blocked.has(cell):
+			reservations[cell] = board.blocked[cell]
+			board.unblock(cell)
+	var route: Array[Vector2i] = []
+	if _can_move_unit(start_cell, to_cell):
+		route = board.find_path(start_cell, to_cell)
+	board.blocked.merge(reservations, true)
+	return route
 
 
 ## 把塔从 from_cell 移到 to_cell，按格子距离扣指挥点。成功返回 true。
@@ -1972,6 +1980,14 @@ func _try_move_unit(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 		var current := board.world_to_cell(tower.position)
 		if board.is_inside(current):
 			start_cell = current
+	# 自己预留的格子可作为折返目标。
+	var own_origin: Vector2i = tower.travel_origin
+	if _unit_nodes.has(to_cell) and to_cell != from_cell:
+		_toast("目标格已经有东西了")
+		return false
+	if board.is_blocked(to_cell) and to_cell != own_origin and to_cell != from_cell:
+		_toast("目标格已经有东西了")
+		return false
 	if start_cell == to_cell:
 		if not tower.is_moving():
 			_toast("已经在这一格了")
@@ -1993,39 +2009,23 @@ func _try_move_unit(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 			_select_tower(to_cell)
 		return true
 
-	# 这艘船自己占着的格子（当前格 + 航行中的旧起点）允许作为目标：
-	# 这样“开出去一半再拐回原位”也能成立
-	var own_origin: Vector2i = tower.travel_origin
-	if _unit_nodes.has(to_cell) and to_cell != from_cell:
-		_toast("目标格已经有东西了")
-		return false
-	if board.is_blocked(to_cell) and to_cell != own_origin:
-		_toast("目标格已经有东西了")
-		return false
 	if _enemy_near(to_cell):
 		_toast("敌人正从这里经过")
 		return false
 
-	var distance := board.hex_distance(start_cell, to_cell)
+	var route := _move_route(from_cell, start_cell, to_cell)
+	if route.size() < 2:
+		_toast("路被堵住了，无法移动")
+		return false
+	var distance := route.size() - 1
 	var cost := distance * move_cost_per_cell
 	if _command < cost:
-		_center_toast_show("指挥点不足：移动 %d 格需要 %d" % [distance, int(cost)])
+		_center_toast_show("指挥点不足：移动 %d 格需要 %s" % [distance, str(cost)])
 		return false
 
-	# 寻路时只借用本单位的旧预留格。失败要原样恢复占位和正在执行的航线。
-	var reservations := {}
-	for cell in [from_cell, own_origin]:
-		if board.blocked.has(cell):
-			reservations[cell] = board.blocked[cell]
-			board.unblock(cell)
-	var can_block := _can_move_unit(start_cell, to_cell)
-	var route: Array[Vector2i] = []
-	if can_block:
-		route = board.find_path(start_cell, to_cell)
-	if route.size() < 2:
-		board.blocked.merge(reservations, true)
-		_toast("路被堵住了，绕不过去" if can_block else "移过去会把敌人的路堵死")
-		return false
+	board.unblock(from_cell)
+	if own_origin != Vector2i(-1, -1):
+		board.unblock(own_origin)
 	if start_cell != board.base_cell:
 		board.block(start_cell, "unit")
 	if to_cell != board.base_cell:
@@ -2038,8 +2038,6 @@ func _try_move_unit(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 	for path_cell in route:
 		if path_cell != start_cell:
 			points.append(board.cell_center(path_cell))
-	if points.is_empty():
-		points.append(board.cell_center(to_cell))
 	tower.move_through(points)
 	_refresh_move_markers()
 	if _selected_unit_cell == from_cell:
@@ -2113,6 +2111,22 @@ func _unit_cost(stats: Dictionary) -> float:
 	return float(stats.cost) * unit_cost_scale
 
 
+func _deployment_origin() -> Vector2i:
+	return unit_spawn_cell if unit_spawn_cell != Vector2i(-1, -1) else board.base_cell
+
+
+## 陆战出生格也允许驻兵。新兵可从该格出发，后续路径仍须逐格可走。
+func _deployment_route(cell: Vector2i) -> Array[Vector2i]:
+	var origin := _deployment_origin()
+	var occupied: bool = board.blocked.get(origin) == "unit"
+	if occupied:
+		board.unblock(origin)
+	var path := board.find_path(origin, cell)
+	if occupied:
+		board.block(origin, "unit")
+	return path
+
+
 func _can_place(cell: Vector2i) -> bool:
 	if not board.is_inside(cell):
 		return false
@@ -2122,7 +2136,7 @@ func _can_place(cell: Vector2i) -> bool:
 		return false
 	if _enemy_near(cell):
 		return false
-	return _can_block(cell)
+	return not _is_base_cell(cell) and _can_block(cell) and not _deployment_route(cell).is_empty()
 
 
 func _enemy_near(cell: Vector2i) -> bool:
@@ -2318,18 +2332,22 @@ func _spawn_enemy(type := -1, from_cell := Vector2i(-1, -1), group := "") -> voi
 	if type < 0:
 		type = _random_enemy_type()
 	var spawn := from_cell
-	if spawn == Vector2i(-1, -1) or not _is_spawnable(spawn):
+	if spawn == Vector2i(-1, -1):
 		spawn = board.spawn_cells[0]
+	if not _is_spawnable(spawn):
+		spawn = _nearest_spawnable(spawn)
+		if spawn == Vector2i(-1, -1):
+			return
 	var waypoint := Vector2i(-1, -1)
 	if random_waypoint and _rng.randf() < 0.45:
 		waypoint = _pick_waypoint(spawn)
-	var cells := _route_through(spawn, waypoint, _route_goal(spawn))
+	var cells := _route_through(spawn, waypoint)
 	var broke_through := false
-	if cells.size() < 2:
+	if cells.is_empty():
 		# 路被彻底堵死：找一个贴着城墙、离目标最近的可达格，走过去砸墙
 		cells = _breakthrough_route(spawn)
-		broke_through = cells.size() >= 2
-	if cells.size() < 2:
+		broke_through = not cells.is_empty()
+	if cells.is_empty():
 		return
 	# 从屏幕外进场：出生格偏哪一侧，就从那一侧的边缘外走进来（上方不会来兵）
 	var view := get_viewport_rect().size
@@ -2412,14 +2430,12 @@ func _pick_waypoint(spawn: Vector2i) -> Vector2i:
 
 
 ## 拼出「起点 →（可选的中途格）→ 基地」的格子序列。
-func _route_through(from: Vector2i, waypoint: Vector2i, target := Vector2i(-1, -1)) -> Array[Vector2i]:
-	if target == Vector2i(-1, -1):
-		target = board.base_cell
-	var direct := board.find_path(from, target)
-	if waypoint == Vector2i(-1, -1):
+func _route_through(from: Vector2i, waypoint: Vector2i) -> Array[Vector2i]:
+	var direct := _objective_path(from)
+	if direct.is_empty() or waypoint == Vector2i(-1, -1):
 		return direct
 	var head := board.find_path(from, waypoint)
-	var tail := board.find_path(waypoint, target)
+	var tail := board.find_path(waypoint, direct.back())
 	if head.is_empty() or tail.is_empty():
 		return direct
 	var merged: Array[Vector2i] = head.duplicate()
@@ -2439,8 +2455,12 @@ func _on_enemy_reached(enemy) -> void:
 		return
 	# 只有真的走到基地格附近才算攻城；追人路线走完但人没了，就重新往基地走
 	var base := _nearest_base_cell(cell)
+	if enemy.chasing and _unit_nodes.has(enemy.chase_target_cell):
+		enemy._points.clear()
+		enemy._done = false
+		return
 	if board.hex_distance(cell, base) > 1:
-		var route := board.find_path(cell, base)
+		var route := _objective_path(cell)
 		if route.size() > 1:
 			enemy.resume_route(route, board)
 		return
@@ -2487,14 +2507,33 @@ func _breakthrough_route(from: Vector2i) -> Array[Vector2i]:
 	return board.find_path(from, best_cell)
 
 
+## 优先选最近的判定格，封路时尝试其余目标，全部不可达才转入砸墙。
+func _objective_path(from: Vector2i, extra := Vector2i(-1, -1)) -> Array[Vector2i]:
+	var goals := base_cells if leak_cells.is_empty() else leak_cells
+	var preferred := _route_goal(from)
+	var best := board.find_path_excluding(from, preferred, extra)
+	if not best.is_empty():
+		return best
+	var best_distance := 1 << 30
+	for goal in goals:
+		var distance := board.hex_distance(from, goal)
+		if goal == preferred or distance >= best_distance:
+			continue
+		var path := board.find_path_excluding(from, goal, extra)
+		if not path.is_empty():
+			best = path
+			best_distance = distance
+	return best
+
+
 ## 敌人的行进目标：配了判定格就走向最近的判定格，否则走向基地。
 func _route_goal(from_cell: Vector2i) -> Vector2i:
 	if leak_cells.is_empty():
 		return _nearest_base_cell(from_cell)
-	var best := from_cell
+	var best := board.base_cell
 	var best_distance := 1.0e12
 	for cell in leak_cells:
-		if board.is_removed(cell):
+		if not board.is_inside(cell) or board.is_removed(cell):
 			continue
 		var distance := float(board.hex_distance(from_cell, cell))
 		if distance < best_distance:
@@ -2573,15 +2612,14 @@ func _repath_enemies() -> void:
 			enemy.follow_cells(cells, board)
 
 
-## 敌人全图索敌：有船就追最近的船（路线带随机绕行），没船才回基地。
-## 船停在基地格（D4/F3）时，持续花粮草把它修满。
+## 船停靠后一次付费维修，离港时结束。
 func _repair_at_base(delta: float) -> void:
 	# 每帧先清掉“维修中”标记，只有真正在回血的船才会被标回
 	for other in _unit_nodes.values():
 		if is_instance_valid(other):
 			other.repairing = false
 	# 只有玩家在船坞面板里点了「修复」的那一艘才会修
-	if _supplies <= 0.0 or _repairing_cell == Vector2i(-1, -1):
+	if _repairing_cell == Vector2i(-1, -1):
 		return
 	var cell := _repairing_cell
 	if not base_cells.has(cell) or not _unit_nodes.has(cell):
@@ -2696,22 +2734,26 @@ func _update_chasing(delta: float) -> void:
 			if not board.is_inside(unit_cell) or board.is_removed(unit_cell):
 				continue
 			# 单位自己占着那一格，寻路要走向它旁边的空格
-			var goal_cell := _free_cell_near(unit_cell, enemy_cell)
-			if enemy.chase_cell == goal_cell:
+			if enemy.chasing and enemy.chase_target_cell == unit_cell and enemy.chase_cell.x >= 0:
 				continue
-			enemy.chase_cell = goal_cell
-			enemy.chasing = true
-			var cells := _chase_route(enemy_cell, goal_cell)
-			if cells.size() > 1:
-				enemy.follow_cells(cells, board)
-		elif enemy.chasing:
+			var cells := _chase_route(enemy_cell, unit_cell)
+			if not cells.is_empty():
+				enemy.chasing = true
+				enemy.chase_cell = cells.back()
+				enemy.chase_target_cell = unit_cell
+				if cells.size() > 1:
+					enemy.resume_route(cells, board)
+				else:
+					enemy._points.clear()
+					enemy._done = false
+				continue
+		if enemy.chasing:
 			# 我方单位全灭，回去打基地
 			enemy.chasing = false
 			enemy.chase_cell = Vector2i(-1, -1)
-			var goal := _nearest_base_cell(enemy_cell)
-			var cells := board.find_path(enemy_cell, goal)
+			var cells := _objective_path(enemy_cell)
 			if cells.size() > 1:
-				enemy.follow_cells(cells, board)
+				enemy.resume_route(cells, board)
 
 
 func _nearest_unit_for(enemy):
@@ -2759,11 +2801,11 @@ func _shared_chase_cell(enemy) -> Vector2i:
 	for other in _enemies:
 		if other == enemy or not is_instance_valid(other):
 			continue
-		if other.gathering or other.chase_cell == Vector2i(-1, -1):
+		if other.gathering or not other.chasing:
 			continue
 		if enemy.position.distance_to(other.position) > 4.0:
 			continue
-		var cell: Vector2i = other.chase_cell
+		var cell: Vector2i = other.chase_target_cell
 		counts[cell] = int(counts.get(cell, 0)) + 1
 	var best := Vector2i(-1, -1)
 	var best_count := 0
@@ -2774,31 +2816,23 @@ func _shared_chase_cell(enemy) -> Vector2i:
 	return best if best_count >= 2 else Vector2i(-1, -1)
 
 
-## 追人路线：中点附近随机挑一个空格绕一下，避免一条直线。
-func _chase_route(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
-	# 被吸引时走最短路，直接扑过去
-	return board.find_path(from, to)
-
-
-## 找目标单位旁边、离敌人最近的一个空格（单位自己的格子是占着的）。
-func _free_cell_near(cell: Vector2i, from: Vector2i) -> Vector2i:
-	var best := cell
-	var best_distance := 1.0e9
-	for n in board.neighbors(cell):
-		if board.is_removed(n) or board.is_blocked(n):
-			continue
-		var distance := float(board.hex_distance(from, n))
-		if distance < best_distance:
-			best_distance = distance
-			best = n
-	return best
+## 走到目标相邻的可达格；优先尝试距离最近的一格。
+func _chase_route(from: Vector2i, target: Vector2i) -> Array[Vector2i]:
+	var neighbors := board.neighbors(target)
+	neighbors.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return board.hex_distance(from, a) < board.hex_distance(from, b))
+	for goal in neighbors:
+		var path := board.find_path(from, goal)
+		if not path.is_empty():
+			return path
+	return []
 
 
 func _refresh_paths() -> void:
 	# 预测用：每个出生点到“敌人都市目标”的路线（用来算放兵后的长度差）
 	_spawn_paths.clear()
 	for spawn in board.spawn_cells:
-		var cells := _route_through(spawn, Vector2i(-1, -1), _route_goal(spawn))
+		var cells := _objective_path(spawn)
 		if cells.size() < 2:
 			continue
 		var points := PackedVector2Array()

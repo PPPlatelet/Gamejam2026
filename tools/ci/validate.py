@@ -70,6 +70,7 @@ def main():
         if (ROOT / f'scenes/{name}.tscn').exists():
             run(f'scene-{name}', base + [f'res://scenes/{name}.tscn', '--quit-after', '10'], 45)
     run('move-rollback', base + ['--script', 'res://tools/move_rollback_check.gd'], 45)
+    run('battle-review', base + ['--fixed-fps', '60', '--script', 'res://tools/battle_review_check.gd'], 45)
     print('CI_OK: LFS, import and available scene startup checks passed.')
 
 
