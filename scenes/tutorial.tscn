@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3 uid="uid://btutorial00001"]
+﻿[gd_scene format=3 uid="uid://dmjd3rccoem53"]
 
 [ext_resource type="Script" path="res://scripts/tutorial.gd" id="1_tutorial"]
 
@@ -30,7 +30,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(720, 0)
+custom_minimum_size = Vector2(840, 0)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Center/Panel"]
@@ -61,7 +61,7 @@ theme_override_constants/separation = 10
 layout_mode = 2
 theme_override_colors/font_color = Color(0.70, 0.68, 0.64, 1)
 theme_override_font_sizes/font_size = 20
-text = "左键拖拽放置 · 右键取消 · P 显示敌人路线"
+text = "左键拖拽放置 · 右键取消 · R 重开本局"
 
 [node name="Start" type="Button" parent="Center/Panel/Margin/VBox"]
 layout_mode = 2

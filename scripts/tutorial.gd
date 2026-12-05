@@ -1,4 +1,4 @@
-extends Control
+﻿extends Control
 
 ## 关卡开始前的教程卡片：标题 + 几条要点 + 操作提示。
 ## 点任意处 / 空格 / 回车 / 「开始」按钮 关闭；播放期间游戏计时不推进。
@@ -14,7 +14,7 @@ signal finished
 var _done := false
 
 
-func setup(title: String, lines: Array, footer := "左键拖拽放置 · 右键取消 · P 显示敌人路线") -> void:
+func setup(title: String, lines: Array, footer := "左键拖拽放置 · 右键取消 · R 重开本局") -> void:
 	_title.text = title
 	_footer.text = footer
 	for child in _list.get_children():
@@ -23,8 +23,8 @@ func setup(title: String, lines: Array, footer := "左键拖拽放置 · 右键�
 		var label := Label.new()
 		label.text = "· " + str(line)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.custom_minimum_size = Vector2(620, 0)
-		label.add_theme_font_size_override("font_size", 24)
+		label.custom_minimum_size = Vector2(720, 0)
+		label.add_theme_font_size_override("font_size", 23)
 		label.add_theme_color_override("font_color", Color(0.92, 0.90, 0.86))
 		_list.add_child(label)
 
