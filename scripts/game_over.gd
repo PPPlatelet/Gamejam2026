@@ -69,6 +69,11 @@ func set_victory(kills: int) -> void:
 	_stats_label.text = str(_copy.get("win_stat", "共击杀 %d 个敌人")) % kills
 
 
+## 追加一行说明（新手保护提示等）。
+func add_note(text: String) -> void:
+	_hint.text = _hint.text + "\n" + text
+
+
 func _on_retry_pressed() -> void:
 	retry_requested.emit()
 

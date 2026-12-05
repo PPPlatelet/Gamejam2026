@@ -85,6 +85,9 @@ func _build() -> void:
 	var reset := _make_button("清空存档")
 	reset.pressed.connect(_reset_save)
 	row2.add_child(reset)
+	var easy := _make_button("新手保护")
+	easy.pressed.connect(_toggle_easy.bind(easy))
+	row2.add_child(easy)
 
 	_add_label(box, "对局", true)
 	var row3 := HBoxContainer.new()
@@ -225,6 +228,12 @@ func _reset_save() -> void:
 		game._reset_progress()
 	else:
 		Progress.reset()
+
+
+func _toggle_easy(button: Button) -> void:
+	Progress.easy_mode = not Progress.easy_mode
+	Progress.save()
+	button.text = "新手保护 开" if Progress.easy_mode else "新手保护 关"
 
 
 func _force_win() -> void:

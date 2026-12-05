@@ -2394,7 +2394,7 @@ func _spawn_enemy(type := -1, from_cell := Vector2i(-1, -1), group := "") -> voi
 	enemy.died.connect(_on_enemy_died)
 	_board_view.add_child(enemy)
 	enemy.set_max_hp(enemy.max_hp * (enemy_max_hp / 40.0) * _dynamic_hp_mult())
-	enemy.attack_mult = _dynamic_atk_mult() * enemy_attack_scale
+	enemy.attack_mult = _dynamic_atk_mult() * enemy_attack_scale * Progress.attack_multiplier()
 	enemy.setup(points, enemy.speed_cells)
 	enemy.speed *= _rng.randf_range(0.85, 1.15) * enemy_speed_scale
 	enemy.waypoint = waypoint
@@ -2926,11 +2926,16 @@ func _game_over() -> void:
 			held_tower.position = board.cell_center(from_cell)
 	if _story_overlay != null:
 		_story_overlay.modulate.a = 0.0
+	var was_easy := Progress.easy_mode
+	Progress.note_loss()
+	var softened := (not was_easy) and Progress.easy_mode
 	get_tree().paused = true
 	var page = GAME_OVER_SCENE.instantiate()
 	add_child(page)
 	page.set_level(_level_music_key())
 	page.set_arrived(_reached)
+	if softened:
+		page.add_note("敌人攻势已减弱：攻击力 ×0.7（永久生效）")
 	page.retry_requested.connect(_on_retry_requested)
 	page.menu_requested.connect(_on_menu_requested)
 
@@ -2944,11 +2949,16 @@ func _lose_morale() -> void:
 		_cancel_place_mode()
 	if _story_overlay != null:
 		_story_overlay.modulate.a = 0.0
+	var was_easy := Progress.easy_mode
+	Progress.note_loss()
+	var softened := (not was_easy) and Progress.easy_mode
 	get_tree().paused = true
 	var page = GAME_OVER_SCENE.instantiate()
 	add_child(page)
 	page.set_level(_level_music_key())
 	page.set_arrived(_reached)
+	if softened:
+		page.add_note("敌人攻势已减弱：攻击力 ×0.7（永久生效）")
 	page.retry_requested.connect(_on_retry_requested)
 	page.menu_requested.connect(_on_menu_requested)
 
