@@ -2,11 +2,12 @@
 
 # 水寨夜战 · Ming Naval Tower Defense
 
-[![Engine](https://img.shields.io/badge/Engine-Godot%204.7.2-478cbf)](https://godotengine.org/)
-[![Code License](https://img.shields.io/badge/License-MIT-2ea44f)](LICENSE)
+[![Engine](https://img.shields.io/badge/Engine-Godot%204.7.2%20%2B%20Dora%20SSR%201.10.2-478cbf)](https://godotengine.org/)
+[![Code License](https://img.shields.io/badge/License-AGPL--3.0--only-663399)](LICENSE)
 [![Assets License](https://img.shields.io/badge/Assets-CC%20BY%204.0-d97706)](LICENSES/CC-BY-4.0.txt)
 
 > 2026 开源游戏开发大赛参赛作品。三关一条线：**海战迎敌 → 守城堵路 → 出城反推**。
+> 引擎：Godot 4.7.2（GDScript，GL Compatibility），并通过 **Dora SSR 1.10.2 的 GodotNode** 在 Dora 平台内运行。
 
 ---
 
@@ -36,6 +37,28 @@
 
 源码运行：安装 Godot **4.7.2**，用编辑器导入根目录 `project.godot`，按 `F5`。
 
+### 在 Dora SSR 中运行（Dora 兼容版）
+
+本工程同时是一个 **Dora 兼容工程**：根目录的 `init.lua` 会用 Dora SSR 的 `GodotNode` 加载导出的游戏包。
+
+1. 安装 **Dora SSR 1.10.2**（内置 Godot 4.7.2 运行时）；
+2. 取得 Dora 评审包 `ShuiZhaiYeZhan-Dora.zip`（[Releases](../../releases)），解压后目录里是 `init.lua` + `ShuiZhaiYeZhan.pck`；
+3. 把该目录放进 Dora 工作区，或用 CLI 运行：
+
+```bash
+Dora cli run -p /path/to/ShuiZhaiYeZhan-Dora
+```
+
+`init.lua` 的核心就三行：
+
+```lua
+local Dora = require("Dora")
+local node = Dora.GodotNode("ShuiZhaiYeZhan.pck", "", 1280, 720, 3)
+node:addTo(Dora.Director.ui)
+```
+
+> 键鼠输入由 Dora 转发给 Godot 运行时；若你的设备上输入未透传，请改用 Windows 发行版体验。
+
 ### 按键与鼠标
 
 | 操作 | 鼠标 / 键盘 | 说明 |
@@ -56,9 +79,9 @@
 
 | 范围 | 许可 | 说明 |
 |---|---|---|
-| 项目原创代码（`scripts/`、`scenes/`、`shaders/`、`tools/`） | **MIT**，全文见 [LICENSE](LICENSE) | 可商用、可修改，需保留版权与许可声明 |
-| 团队原创非代码资产（`art/`、`assets/ships/`、`assets/ui/`、`opening/`、`ui/` 等本组制作或 AI 生成后人工修改的图片） | **CC BY 4.0**，全文见 [LICENSES/CC-BY-4.0.txt](LICENSES/CC-BY-4.0.txt) | 署名「水寨夜战制作组」，可再分发与改编 |
-| 第三方字体、第三方素材 | 各自原许可（OFL 1.1 等），见下文与 [LICENSES/](LICENSES/) | 不适用上面的 MIT / CC BY |
+| 项目原创代码（`scripts/`、`scenes/`、`shaders/`、`tools/`、`init.lua`） | **AGPL-3.0-only**，全文见 [LICENSE](LICENSE) | 强 copyleft：分发修改版需同样以 AGPL-3.0 开源，并提供完整源码 |
+| 团队原创非代码资产（`art/`、`assets/ships/`、`assets/ui/`、`opening/`、`ui/` 等本组制作或 AI 生成后人工修改的图片与音频） | **CC BY 4.0**，全文见 [LICENSES/CC-BY-4.0.txt](LICENSES/CC-BY-4.0.txt) | 署名「水寨夜战制作组」，可再分发与改编 |
+| 第三方字体、第三方素材 | 各自原许可（OFL 1.1 等），见下文与 [LICENSES/](LICENSES/) | 不适用上面的 AGPL / CC BY |
 
 署名方式：`水寨夜战制作组（月挣零、潮汐亚龙、Platelet、A蝶引梅香、GJ、Чэнь Цзяле）`。
 
@@ -66,7 +89,8 @@
 
 | 名称 | 来源 | 许可 | 用途 |
 |---|---|---|---|
-| Godot Engine 4.7.2 | <https://godotengine.org/> | MIT | 游戏引擎 |
+| Godot Engine 4.7.2 | <https://godotengine.org/> | MIT | 游戏引擎（Dora 内置运行时同版本） |
+| Dora SSR 1.10.2 | <https://github.com/IppClub/Dora-SSR> | MIT | 兼容运行平台（`GodotNode` 加载本工程） |
 | Noto Serif SC（思源宋体，可变字重） | Google Fonts / Adobe | SIL OFL 1.1，全文见 [LICENSES/NotoSerifSC-OFL.txt](LICENSES/NotoSerifSC-OFL.txt) | 界面、剧情、标题字体 |
 | Zhi Mang Xing（志莽行书） | Google Fonts | SIL OFL 1.1，全文见 [LICENSES/ZhiMangXing-OFL.txt](LICENSES/ZhiMangXing-OFL.txt) | 游戏内剧情字幕手写体 |
 | 剧情图片与音效（`art/vn/`、`audio/vn/`） | 赛事素材站提供（WorkBuddy 素材展示） | 按素材站授权用于本参赛作品 | 序章与三关章节剧情、剧情音效 |

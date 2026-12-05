@@ -4,7 +4,7 @@
 
 | 文件 | 对应内容 | 用途 |
 |---|---|---|
-| `MIT.txt` | 项目原创代码许可（MIT） | `scripts/`、`scenes/`、`shaders/`、`tools/` |
+| `AGPL-3.0.txt` | 项目原创代码许可（AGPL-3.0-only，与根目录 `LICENSE` 相同） | `scripts/`、`scenes/`、`shaders/`、`tools/`、`init.lua` |
 | `CC-BY-4.0.txt` | 团队原创非代码资产许可（CC BY 4.0） | `art/`、`audio/`、`opening/`、`ui/` 等自生成或人工修改的图片与音频 |
 | `NotoSerifSC-OFL.txt` | 思源宋体（Noto Serif SC）SIL OFL 1.1 全文 | `fonts/NotoSerifSC-VF.ttf` |
 | `ZhiMangXing-OFL.txt` | 志莽行书（Zhi Mang Xing）SIL OFL 1.1 全文 | `fonts/ZhiMangXing.ttf` |
