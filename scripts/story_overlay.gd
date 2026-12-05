@@ -1,11 +1,11 @@
 ## 屏幕上的剧情字幕：一次显示一条，自动淡入淡出；多条触发时排队依次播。
-## 不用底色，黑字直接压在画面上，字体是 fonts/ZhiMangXing.ttf。
+## 不用底色，黑字直接压在画面上，字体沿用 fonts/ZhiMangXing.ttf。
 ## 位置、"出现在哪"由剧本里每条的 "where" 决定：top / center / bottom / left / right。
 
 extends Control
 
 const CAPTION_FONT := preload("res://fonts/ZhiMangXing.ttf")
-const FONT_SIZE := 30
+const FONT_SIZE := 45
 const LINE_GAP := 8.0
 const PAD_X := 24.0
 const PAD_Y := 16.0
@@ -116,16 +116,23 @@ func _draw() -> void:
 
 
 func _box_position(view: Vector2) -> Vector2:
+	var pos: Vector2
 	if _at.x >= 0.0 and _at.y >= 0.0:
-		return Vector2(view.x * _at.x, view.y * _at.y) - _box_size * 0.5
-	match _where:
-		"top":
-			return Vector2((view.x - _box_size.x) * 0.5, view.y * 0.075)
-		"bottom":
-			return Vector2((view.x - _box_size.x) * 0.5, view.y * 0.86 - _box_size.y)
-		"left":
-			return Vector2(view.x * 0.035, view.y * 0.16)
-		"right":
-			return Vector2(view.x * 0.965 - _box_size.x, (view.y - _box_size.y) * 0.5)
-		_:
-			return (view - _box_size) * 0.5
+		pos = Vector2(view.x * _at.x, view.y * _at.y) - _box_size * 0.5
+	else:
+		match _where:
+			"top":
+				pos = Vector2((view.x - _box_size.x) * 0.5, view.y * 0.075)
+			"bottom":
+				pos = Vector2((view.x - _box_size.x) * 0.5, view.y * 0.86 - _box_size.y)
+			"left":
+				pos = Vector2(view.x * 0.035, view.y * 0.16)
+			"right":
+				pos = Vector2(view.x * 0.965 - _box_size.x, (view.y - _box_size.y) * 0.5)
+			_:
+				pos = (view - _box_size) * 0.5
+	# 别让字幕被屏幕边缘裁掉（自定义 at 常常贴边）
+	var margin := 16.0
+	pos.x = clampf(pos.x, margin, maxf(margin, view.x - _box_size.x - margin))
+	pos.y = clampf(pos.y, margin, maxf(margin, view.y - _box_size.y - margin))
+	return pos

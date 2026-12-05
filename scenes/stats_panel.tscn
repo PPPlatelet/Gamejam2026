@@ -2,15 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/stats_panel.gd" id="1_panel"]
 
-[sub_resource type="SystemFont" id="SystemFont_sans"]
-font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC")
+[ext_resource type="FontFile" path="res://fonts/NotoSerifSC-VF.ttf" id="song"]
 
-[sub_resource type="SystemFont" id="SystemFont_bold"]
-font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC")
-font_weight = 700
+[sub_resource type="FontVariation" id="Song_bold"]
+base_font = ExtResource("song")
+variation_opentype = {"wght": 700.0}
 
 [sub_resource type="Theme" id="Theme_cjk"]
-default_font = SubResource("SystemFont_sans")
+default_font = ExtResource("song")
 default_font_size = 20
 
 [sub_resource type="StyleBoxFlat" id="SB_panel"]
@@ -60,7 +59,7 @@ theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="Panel/Margin/VBox"]
 theme_override_colors/font_color = Color(0.16, 0.15, 0.13, 1)
-theme_override_fonts/font = SubResource("SystemFont_bold")
+theme_override_fonts/font = SubResource("Song_bold")
 theme_override_font_sizes/font_size = 30
 text = "状态"
 

@@ -1,0 +1,90 @@
+{
+  "title": "第一章 · 望烽守家",
+  "pages": [
+    {
+      "speaker": "旁白",
+      "text": "雨下了一整天。永昌堡的石板路被冲得发亮，河面上浮着一层碎光。",
+      "background": "res://art/vn/ch1_cover.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "雨把永昌堡浇得发白。王氏宗祠的门没锁，我推门进去时，肩上已经湿了一片。",
+      "sfx": "res://audio/vn/ch1_door_slow.mp3",
+      "background": "res://art/vn/ch1_bg1.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "偏厅陈列室里，玻璃展柜后放着一盏熏黑的竹编渔灯，灯柄上还缠着半截褪成灰白的布符。",
+      "background": "res://art/vn/ch1_bg1.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "展签写着：「明嘉靖年间永昌堡民间竹编渔灯，灯柄残存龙湾汤和庙护海平安符半枚」。",
+      "background": "res://art/vn/ch1_bg1.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "这盏灯的编法……和刚才桥洞倒影里、那个小姑娘船头挂着的，一模一样。",
+      "background": "res://art/vn/ch1_bg1.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "旁边的石碑上刻着：嘉靖三十七年，永昌堡还没建成，倭船溯江入犯。王氏义师首领王沛、王德率乡勇渔户迎击，先后殉国。",
+      "sfx": "res://audio/vn/ch1_thunder.mp3",
+      "background": "res://art/vn/ch1_bg1.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "他们的名字下面，还刻着长长一串没有名字的人——「张氏渔户」「陈氏船工」「李氏乡勇」。",
+      "background": "res://art/vn/ch1_bg1.jpg"
+    },
+    {
+      "speaker": "旁白",
+      "text": "雨又一次大起来，砸在宗祠的瓦上。",
+      "sfx": "res://audio/vn/ch1_rain.mp3",
+      "background": "res://art/vn/ch1_bg1.jpg"
+    },
+    {
+      "speaker": "旁白",
+      "text": "旧水门遗址外，雨水在石桥洞下汇成一汪深潭。",
+      "background": "res://art/vn/ch1_bg2.jpg"
+    },
+    {
+      "speaker": "旁白",
+      "text": "水面骤然泛起赤红的火光，仿佛水下有一整片燃烧的江。",
+      "sfx": "res://audio/vn/ch1_drums.mp3",
+      "background": "res://art/vn/ch1_bg2.jpg"
+    },
+    {
+      "speaker": "阿舟",
+      "text": "「爹出船前，把汤帅庙求来的平安符系在渔灯上，说：守住这条河，就守住了咱们的家。」",
+      "background": "res://art/vn/ch1_bg2.jpg"
+    },
+    {
+      "speaker": "阿舟",
+      "text": "「可火烧了一整夜，王沛公没有回来，父亲的渔船也没有回来……」",
+      "background": "res://art/vn/ch1_bg2.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "隔着这一层薄薄的积水，我听不见她的哭声，也碰不到她湿透的衣角。",
+      "background": "res://art/vn/ch1_bg2.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "我把伞撑开，稳稳地遮在水面那点灯光上方。",
+      "sfx": "res://audio/vn/ch1_umbrella.mp3",
+      "background": "res://art/vn/ch1_bg2.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "「别淋坏了，小船家……那盏灯，我陪你一起护着。」",
+      "background": "res://art/vn/ch1_bg2.jpg"
+    },
+    {
+      "speaker": "旁白",
+      "text": "水下的女孩抬起头，朝水面上方，笨拙却用力地点了点头。",
+      "background": "res://art/vn/ch1_bg2.jpg"
+    }
+  ]
+}

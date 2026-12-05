@@ -1,13 +1,9 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
 [ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="2_vignette"]
 
-[sub_resource type="SystemFont" id="SystemFont_serif"]
-font_names = PackedStringArray("Source Han Serif SC", "Noto Serif CJK SC", "STZhongsong", "SimSun", "Microsoft YaHei UI")
-
-[sub_resource type="SystemFont" id="SystemFont_sans"]
-font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "PingFang SC")
+[ext_resource type="FontFile" path="res://fonts/NotoSerifSC-VF.ttf" id="song"]
 
 [sub_resource type="ShaderMaterial" id="Mat_vignette"]
 shader = ExtResource("2_vignette")
@@ -15,6 +11,20 @@ shader_parameter/vignette_strength = 0.72
 shader_parameter/grain_strength = 0.018
 shader_parameter/inner_radius = 0.34
 shader_parameter/outer_radius = 0.86
+
+[sub_resource type="StyleBoxFlat" id="SB_scroll"]
+bg_color = Color(0.055, 0.05, 0.045, 0.62)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.85, 0.8, 0.7, 0.22)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 24
 
 [sub_resource type="Gradient" id="Gradient_left"]
 offsets = PackedFloat32Array(0, 0.62, 1)
@@ -100,6 +110,7 @@ mouse_filter = 2
 color = Color(0.012, 0.02, 0.04, 0.36)
 
 [node name="LeftScrim" type="TextureRect" parent="."]
+visible = false
 anchor_bottom = 1.0
 offset_right = 980.0
 mouse_filter = 2
@@ -113,6 +124,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
+[node name="ScrollPanel" type="Panel" parent="."]
+offset_left = 62.0
+offset_top = 76.0
+offset_right = 646.0
+offset_bottom = 940.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SB_scroll")
+
 [node name="Kicker" type="Label" parent="."]
 offset_left = 138.0
 offset_top = 146.0
@@ -120,7 +139,7 @@ offset_right = 900.0
 offset_bottom = 182.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.83, 0.7, 0.45, 0.88)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 18
 text = "六 边 形   ·   塔 防"
 vertical_alignment = 1
@@ -136,9 +155,9 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.72)
 theme_override_constants/shadow_offset_x = 3
 theme_override_constants/shadow_offset_y = 4
 theme_override_constants/shadow_outline_size = 8
-theme_override_fonts/font = SubResource("SystemFont_serif")
-theme_override_font_sizes/font_size = 100
-text = "THE LANDS"
+theme_override_fonts/font = ExtResource("song")
+theme_override_font_sizes/font_size = 104
+text = "水寨夜战"
 vertical_alignment = 1
 
 [node name="TitleCn" type="Label" parent="."]
@@ -148,9 +167,9 @@ offset_right = 800.0
 offset_bottom = 364.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.84, 0.72, 0.48, 0.95)
-theme_override_fonts/font = SubResource("SystemFont_serif")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 30
-text = "六 边 之 地"
+text = "永 昌 堡 · 桥 洞 里 有 明 天"
 vertical_alignment = 1
 
 [node name="Divider" type="ColorRect" parent="."]
@@ -163,7 +182,7 @@ color = Color(0.8, 0.66, 0.42, 0.45)
 
 [node name="MenuButtons" type="VBoxContainer" parent="."]
 offset_left = 138.0
-offset_top = 466.0
+offset_top = 410.0
 offset_right = 518.0
 offset_bottom = 686.0
 theme_override_constants/separation = 14
@@ -173,29 +192,65 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(380, 64)
 layout_mode = 2
 focus_neighbor_top = NodePath("../QuitButton")
-focus_neighbor_bottom = NodePath("../DemoButton")
+focus_neighbor_bottom = NodePath("../Level2Button")
 theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("SB_btn_normal")
 theme_override_styles/hover = SubResource("SB_btn_hover")
 theme_override_styles/pressed = SubResource("SB_btn_pressed")
 theme_override_styles/focus = SubResource("SB_btn_focus")
-text = "开始游戏"
+text = "第一关 · 水寨夜战"
+alignment = 0
+
+[node name="Level2Button" type="Button" parent="MenuButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 64)
+layout_mode = 2
+focus_neighbor_top = NodePath("../StartButton")
+focus_neighbor_bottom = NodePath("../Level3Button")
+theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
+theme_override_fonts/font = ExtResource("song")
+theme_override_font_sizes/font_size = 27
+theme_override_styles/normal = SubResource("SB_btn_normal")
+theme_override_styles/hover = SubResource("SB_btn_hover")
+theme_override_styles/pressed = SubResource("SB_btn_pressed")
+theme_override_styles/focus = SubResource("SB_btn_focus")
+text = "第二关 · 三桥渡河"
+alignment = 0
+
+[node name="Level3Button" type="Button" parent="MenuButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 64)
+layout_mode = 2
+focus_neighbor_top = NodePath("../Level2Button")
+focus_neighbor_bottom = NodePath("../DemoButton")
+theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
+theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
+theme_override_fonts/font = ExtResource("song")
+theme_override_font_sizes/font_size = 27
+theme_override_styles/normal = SubResource("SB_btn_normal")
+theme_override_styles/hover = SubResource("SB_btn_hover")
+theme_override_styles/pressed = SubResource("SB_btn_pressed")
+theme_override_styles/focus = SubResource("SB_btn_focus")
+text = "第三关 · 反推滩头"
 alignment = 0
 
 [node name="DemoButton" type="Button" parent="MenuButtons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(380, 64)
 layout_mode = 2
-focus_neighbor_top = NodePath("../StartButton")
+focus_neighbor_top = NodePath("../Level3Button")
 focus_neighbor_bottom = NodePath("../CreditsButton")
 theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("SB_btn_normal")
 theme_override_styles/hover = SubResource("SB_btn_hover")
@@ -213,7 +268,7 @@ focus_neighbor_bottom = NodePath("../QuitButton")
 theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("SB_btn_normal")
 theme_override_styles/hover = SubResource("SB_btn_hover")
@@ -231,7 +286,7 @@ focus_neighbor_bottom = NodePath("../StartButton")
 theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
 theme_override_colors/font_hover_color = Color(1, 0.95, 0.84, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.9, 0.7, 1)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 27
 theme_override_styles/normal = SubResource("SB_btn_normal")
 theme_override_styles/hover = SubResource("SB_btn_hover")
@@ -243,12 +298,12 @@ alignment = 0
 [node name="Toast" type="Label" parent="."]
 unique_name_in_owner = true
 offset_left = 140.0
-offset_top = 790.0
+offset_top = 890.0
 offset_right = 900.0
-offset_bottom = 830.0
+offset_bottom = 930.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.95, 0.83, 0.58, 1)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 18
 text = "制作名单：占位，正式版再补。"
 vertical_alignment = 1
@@ -262,9 +317,9 @@ offset_right = 760.0
 offset_bottom = -36.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.88, 0.86, 0.8, 0.42)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 15
-text = "v0.1 · 开始菜单为占位版本，后续替换"
+text = "v0.3 · 2026 开源游戏大赛参赛作品"
 vertical_alignment = 1
 
 [node name="KeyHint" type="Label" parent="."]
@@ -278,7 +333,7 @@ offset_right = -64.0
 offset_bottom = -36.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.88, 0.86, 0.8, 0.42)
-theme_override_fonts/font = SubResource("SystemFont_sans")
+theme_override_fonts/font = ExtResource("song")
 theme_override_font_sizes/font_size = 15
 text = "↑ ↓ 选择　·　Enter 确认"
 horizontal_alignment = 2

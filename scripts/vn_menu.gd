@@ -144,7 +144,7 @@ func slots(saving: bool, parent_menu: Callable) -> void:
 	for slot in slots_available:
 		var state: Dictionary = controller.storage.read_slot(slot)
 		var name_text: String = {"quick": "快速存档", "resume": "继续进度"}.get(slot, "存档 " + slot)
-		var occupied := FileAccess.file_exists(controller.storage.slot_path(slot))
+		var occupied := FileAccess.file_exists(controller.storage.existing_path(controller.storage.slot_path(slot)))
 		var summary := "空"
 		if occupied:
 			summary = "%s · %s" % [str(state.get("title", str(state.get("story", "")).get_file())), str(state.get("page", "?"))] if state.has("page") else "存档损坏"
