@@ -14,12 +14,19 @@ const UnitClass := preload("res://scripts/unit.gd")
 ## 步兵外观对应的动画目录
 const INFANTRY_IDS := {0: "spear", 1: "musket", 2: "cannon", 3: "labor"}
 const INFANTRY_NAMES := {0: "长矛兵", 1: "火枪兵", 2: "火炮兵", 3: "民夫"}
-## 步兵头像（选兵按钮用）
-const INFANTRY_PORTRAITS := {
-	3: preload("res://art/units/portraits/labor.png"),
-	0: preload("res://art/units/portraits/spear.png"),
-	1: preload("res://art/units/portraits/musket.png"),
-	2: preload("res://art/units/portraits/cannon.png"),
+## 步兵关的按钮说明（第一关的船沿用 Unit.STATS 里的原文）
+const INFANTRY_DESCS := {
+	0: "近战攻击 · 范围内敌人减速 45%",
+	1: "单体射击 · 命中后燃烧 4 秒（每秒 4 点）",
+	2: "范围伤害 · 输出低于火枪兵",
+	3: "不攻击 · 粮草产出 +30%（最多 +120%）",
+}
+## 步兵选兵按钮的水墨徽章（与第一关图标同一规格）
+const INFANTRY_EMBLEMS := {
+	0: preload("res://assets/ui/emblem_spear.png"),
+	1: preload("res://assets/ui/emblem_musket.png"),
+	2: preload("res://assets/ui/emblem_cannon2.png"),
+	3: preload("res://assets/ui/emblem_labor.png"),
 }
 const OBSTACLE_SCENE := preload("res://scenes/entities/obstacle.tscn")
 const BASE_SCENE := preload("res://scenes/entities/base.tscn")
@@ -100,15 +107,13 @@ const DOCK_WATER_SHADER := preload("res://assets/base/dock_water.gdshader")
 ## 13 分钟后基地不再掉血：保证能走到 15 分钟的剧情败北（玩家撑过 13 分钟即算通过）。
 const PASS_SECONDS := 0.0  # 已改为导出参数 pass_seconds
 
-## 第一关的剧情文件；换关卡时改这里，或者直接调 VN.open_file("res://vn/xxx.json")。
-const VN_STORY_PATH := "res://vn/first_level.json"
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 const GAME_OVER_SCENE := preload("res://scenes/game_over.tscn")
+const LEVEL_SCENES := ["res://scenes/game.tscn", "res://scenes/game_level2.tscn", "res://scenes/game_level3.tscn"]
 const STATS_PANEL_SCENE := preload("res://scenes/stats_panel.tscn")
 
 const HexBoardClass := preload("res://scripts/hex_board.gd")
 var _story_lines = preload("res://scripts/story_lines.gd")
-const SpawnWaves := preload("res://scripts/spawn_waves.gd")
 const LEVEL_INTRO_SCENE := preload("res://scenes/level_intro.tscn")
 const TUTORIAL_SCENE := preload("res://scenes/tutorial.tscn")
 const UI_FADE_IN := 1.1
@@ -157,6 +162,8 @@ const ICON_COMMAND := preload("res://assets/ui/icon_command.png")
 @export var elite_cap := 0.50
 @export var enemy_hp_growth := 0.85
 @export var enemy_atk_growth := 0.25
+## 敌人攻击力整体倍率（第一关调高，让漏怪和近战更疼）
+@export var enemy_attack_scale := 1.0
 @export var min_per_boost_time := 300.0
 ## 单位造价倍率（第二关可以整体便宜一些）
 @export var unit_cost_scale := 1.0
@@ -242,6 +249,10 @@ var _reached := 0
 var _kills := 0
 var _base_hp := 20
 var _is_over := false
+## 失败后重打时置 true：本局跳过开头的章节剧情（跨场景重载保留）
+static var skip_story_next := false
+## true 表示本局是打赢的（失败页/士气崩掉时为 false）
+var victory := false
 var _command := 0.0
 var _supplies := 0.0
 var _selected_unit_cell := Vector2i(-1, -1)
@@ -276,16 +287,13 @@ var _stuck_tick := 0.0
 var _water_layer: Node2D
 var _ghost_paths: Array = []
 var _ghost_delta := 0
-var _preview_cell := Vector2i(-1, -1)
-var _last_preview_toast := -99.0
-var _seen_preview_hint := false
-var _seen_detour_hint := false
 var _hp_bar: Node2D
 var _last_base_damage := -99.0
 var _under_siege := false
 var _water_timer := 2.0
-var _pass_notified := false
 var _last_siege_toast := -10.0
+## 援军接防提示只在越过 pass_seconds 时弹一次
+var _pass_notified := false
 var _pop_interval_now := 2.0
 var _dock_panel: PanelContainer
 var _dock_label: Label
@@ -370,14 +378,49 @@ func _ready() -> void:
 	_intro_playing = true
 	_start_flow()
 
-	# 想让第一关一开局就自动播剧情，取消下面这行的注释即可：
-	# VN.open_file(VN_STORY_PATH)
 
 
-## 开局流程：教程卡片 → 关卡开场淡入 → 正式开始。
+## 开局流程：本关视觉小说 → 教程卡片 → 关卡开场淡入 → 正式开始。
 func _start_flow() -> void:
+	# 失败后重打：跳过开头的章节剧情
+	if skip_story_next:
+		skip_story_next = false
+		Music.play(_level_music_key())
+		await _play_tutorial()
+		_play_level_intro()
+		return
+	Music.play("story")
+	if not await _play_cutscene(_level_chapter()):
+		return
+	Music.play(_level_music_key())
 	await _play_tutorial()
 	_play_level_intro()
+
+
+## 本关对应的章节键（对应 vn/ 下的 JSON）。
+func _level_chapter() -> String:
+	if scene_file_path.ends_with("game_level3.tscn"):
+		return "ch3"
+	if scene_file_path.ends_with("game_level2.tscn"):
+		return "ch2"
+	return "ch1"
+
+
+## 本关战斗曲（见 scripts/music.gd）。
+func _level_music_key() -> String:
+	if scene_file_path.ends_with("game_level3.tscn"):
+		return "l3"
+	if scene_file_path.ends_with("game_level2.tscn"):
+		return "l2"
+	return "l1"
+
+
+## 播放一段剧情（图片 + 台词 + 音效，点任意处翻页，Esc 跳过）。
+func _play_cutscene(key: String) -> bool:
+	await get_tree().process_frame
+	$PlaceUI.visible = false
+	_set_ui_alpha(0.0)
+	return await VN.play_campaign_chapter(key)
 
 
 ## 关卡教程：黑底卡片，点任意处/空格/按钮关闭。
@@ -566,15 +609,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				_select_tower(Vector2i(-1, -1))
 				_refresh_move_markers()
 	elif event is InputEventKey and not event.echo:
-		# F2：在第一关 / 第二关之间切换（方便测试）
-		if event.keycode == KEY_F2 and event.pressed:
+		# F2：在第一关 / 第二关之间切换（仅调试版可用）
+		if OS.is_debug_build() and event.keycode == KEY_F2 and event.pressed:
 			var other_level := "res://scenes/game_level2.tscn"
 			if scene_file_path.ends_with("game_level2.tscn"):
 				other_level = "res://scenes/game.tscn"
 			get_tree().change_scene_to_file(other_level)
 			return
-		# J 按住不放时按 1~4 出指定的敌人；只按 J 则开关状态窗口。
-		if event.keycode == KEY_J:
+		# J 按住不放时按 1~4 出指定的敌人；只按 J 则开关状态窗口（仅调试版可用）
+		if OS.is_debug_build() and event.keycode == KEY_J:
 			if event.pressed:
 				_j_held = true
 				_j_used_for_spawn = false
@@ -613,7 +656,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_V:
 				_open_vn()
 			KEY_L:
-				_spawn_enemy()
+				if OS.is_debug_build():
+					_spawn_enemy()
 			KEY_R:
 				get_tree().reload_current_scene()
 			KEY_F11:
@@ -904,7 +948,7 @@ func _try_build(cell: Vector2i, type := 0, from_base := false) -> bool:
 		_center_toast_show("指挥点不足：%s 需要 %d" % [stats.name, int(command_cost)])
 		return false
 	if _supplies < _unit_cost(stats):
-		_center_toast_show("粮草不足：%s 需要 %d" % [stats.name, int(_unit_cost(stats))])
+		_center_toast_show("粮草不足：%s 需要 %d" % [stats.name, int(round(_unit_cost(stats)))])
 		return false
 
 	_command -= command_cost
@@ -1108,17 +1152,20 @@ func _build_unit_buttons() -> void:
 		var button := TextureButton.new()
 		button.focus_mode = Control.FOCUS_NONE
 		button.custom_minimum_size = Vector2(72, 72)
-		var icon: Texture2D = EMBLEM_TEXTURES.get(type, INFANTRY_PORTRAITS.get(type, null))
+		var icon: Texture2D = EMBLEM_TEXTURES.get(type, null)
 		if unit_art_style == "infantry":
-			icon = INFANTRY_PORTRAITS.get(type, icon)
+			icon = INFANTRY_EMBLEMS.get(type, icon)
 		button.texture_normal = icon
 		button.texture_hover = icon
 		button.texture_pressed = icon
 		button.ignore_texture_size = true
 		button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		var shown_name: String = str(INFANTRY_NAMES.get(type, stats.name)) if unit_art_style == "infantry" else str(stats.name)
+		var shown_desc: String = str(stats.desc)
+		if unit_art_style == "infantry":
+			shown_desc = str(INFANTRY_DESCS.get(type, shown_desc))
 		button.tooltip_text = "%s（%d粮草）\n%s\n血量 %d" % [
-			shown_name, int(_unit_cost(stats)), stats.desc, int(stats.hp)
+			shown_name, int(round(_unit_cost(stats))), shown_desc, int(stats.hp)
 		]
 		button.button_down.connect(_on_unit_button_down.bind(type))
 		button.pressed.connect(_on_unit_button_pressed.bind(type))
@@ -1276,12 +1323,12 @@ func _add_resource_item(icon: Texture2D) -> Label:
 	rect.custom_minimum_size = Vector2(38, 38)
 	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var label := Label.new()
-	label.add_theme_font_override("font", SongFont.make(400.0))
-	label.add_theme_font_size_override("font_size", 26)
-	label.add_theme_color_override("font_color", Color(0.14, 0.14, 0.15))
-	label.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.35))
-	label.add_theme_constant_override("shadow_offset_x", 1)
-	label.add_theme_constant_override("shadow_offset_y", 1)
+	label.add_theme_font_override("font", SongFont.make(600.0))
+	label.add_theme_font_size_override("font_size", 34)
+	label.add_theme_color_override("font_color", Color(0.10, 0.10, 0.11))
+	label.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.55))
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 2)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	group.add_child(rect)
 	group.add_child(label)
@@ -1560,14 +1607,14 @@ func _add_text_item(title_text: String) -> Label:
 	group.add_theme_constant_override("separation", 6)
 	var title := Label.new()
 	title.text = title_text
-	title.add_theme_font_override("font", SongFont.make(400.0))
-	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", Color(0.35, 0.30, 0.26))
+	title.add_theme_font_override("font", SongFont.make(600.0))
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", Color(0.24, 0.22, 0.20))
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var value := Label.new()
-	value.add_theme_font_override("font", SongFont.make(400.0))
-	value.add_theme_font_size_override("font_size", 26)
-	value.add_theme_color_override("font_color", Color(0.14, 0.14, 0.15))
+	value.add_theme_font_override("font", SongFont.make(600.0))
+	value.add_theme_font_size_override("font_size", 34)
+	value.add_theme_color_override("font_color", Color(0.10, 0.10, 0.11))
 	value.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.35))
 	value.add_theme_constant_override("shadow_offset_x", 1)
 	value.add_theme_constant_override("shadow_offset_y", 1)
@@ -1629,7 +1676,7 @@ func _enter_place_mode(type: int) -> void:
 		_center_toast_show("指挥点不足：%s 需要 %d" % [stats.name, int(command_cost)])
 		return
 	if _supplies < _unit_cost(stats):
-		_center_toast_show("粮草不足：%s 需要 %d" % [stats.name, int(_unit_cost(stats))])
+		_center_toast_show("粮草不足：%s 需要 %d" % [stats.name, int(round(_unit_cost(stats)))])
 		return
 
 	_placing = true
@@ -1728,13 +1775,16 @@ func _update_route_preview(cell: Vector2i) -> void:
 		if dist < best_dist:
 			best_dist = dist
 			best_delta = new_cells.size() - old_len
+
+	# 预测线已移除：只记录长度差，不再弹提示
 	_ghost_paths = []
 	_ghost_delta = best_delta
 	_board_view.ghost_paths = []
 	_board_view.queue_redraw()
 
 
-## 预览用的寻路：把 blocked 当成障碍，但不真的占用棋盘（避免敌人跟着改道）。
+## 预览用的寻路：与真实行军共用起点 / 终点 / 障碍判定，只额外把 blocked 当作障碍，
+## 不修改棋盘状态（避免敌人跟着改道）。
 func _preview_path(from: Vector2i, goal: Vector2i, blocked: Vector2i) -> Array[Vector2i]:
 	return board.find_path_excluding(from, goal, blocked)
 
@@ -1753,7 +1803,7 @@ func _try_place(cell: Vector2i) -> void:
 		return
 	var stats: Dictionary = UnitClass.STATS[_place_type]
 	if _supplies < _unit_cost(stats):
-		_toast("粮草不足：%s 需要 %d" % [stats.name, int(_unit_cost(stats))])
+		_toast("粮草不足：%s 需要 %d" % [stats.name, int(round(_unit_cost(stats)))])
 		return
 	if not _can_place(cell):
 		_toast("这里不能放")
@@ -1962,27 +2012,19 @@ func _try_move_unit(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 		_center_toast_show("指挥点不足：移动 %d 格需要 %d" % [distance, int(cost)])
 		return false
 
-	# 先清掉这艘船当前占的格子（旧起点 + 旧目的地），再按新路线重新占
-	board.unblock(from_cell)
-	if tower.travel_origin != Vector2i(-1, -1):
-		board.unblock(tower.travel_origin)
-		tower.travel_origin = Vector2i(-1, -1)
-	if board.is_blocked(start_cell):
-		board.unblock(start_cell)
-
-	if not _can_move_unit(start_cell, to_cell):
-		board.block(from_cell, "unit")
-		_toast("移过去会把敌人的路堵死")
-		return false
-
-	board.unblock(start_cell)
-	var route := board.find_path(start_cell, to_cell)
+	# 寻路时只借用本单位的旧预留格。失败要原样恢复占位和正在执行的航线。
+	var reservations := {}
+	for cell in [from_cell, own_origin]:
+		if board.blocked.has(cell):
+			reservations[cell] = board.blocked[cell]
+			board.unblock(cell)
+	var can_block := _can_move_unit(start_cell, to_cell)
+	var route: Array[Vector2i] = []
+	if can_block:
+		route = board.find_path(start_cell, to_cell)
 	if route.size() < 2:
-		# 路被自己的单位围死了：不扣指挥点，也不沿直线穿墙
-		if start_cell != board.base_cell:
-			board.block(start_cell, "unit")
-		board.block(from_cell, "unit")
-		_toast("路被堵住了，绕不过去")
+		board.blocked.merge(reservations, true)
+		_toast("路被堵住了，绕不过去" if can_block else "移过去会把敌人的路堵死")
 		return false
 	if start_cell != board.base_cell:
 		board.block(start_cell, "unit")
@@ -2032,15 +2074,15 @@ func _can_move_unit(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 		return true
 	if allow_full_block:
 		return true
+	var previous = board.blocked.get(from_cell)
 	board.unblock(from_cell)
-	board.block(to_cell, "check")
 	var reachable := true
 	for spawn in board.spawn_cells:
-		if board.find_path(spawn, board.base_cell).is_empty():
+		if board.find_path_excluding(spawn, board.base_cell, to_cell).is_empty():
 			reachable = false
 			break
-	board.unblock(to_cell)
-	board.block(from_cell, "tower")
+	if previous != null:
+		board.block(from_cell, previous)
 	return reachable
 
 
@@ -2330,7 +2372,7 @@ func _spawn_enemy(type := -1, from_cell := Vector2i(-1, -1), group := "") -> voi
 	enemy.died.connect(_on_enemy_died)
 	_board_view.add_child(enemy)
 	enemy.set_max_hp(enemy.max_hp * (enemy_max_hp / 40.0) * _dynamic_hp_mult())
-	enemy.attack_mult = _dynamic_atk_mult()
+	enemy.attack_mult = _dynamic_atk_mult() * enemy_attack_scale * Progress.attack_multiplier()
 	enemy.setup(points, enemy.speed_cells)
 	enemy.speed *= _rng.randf_range(0.85, 1.15) * enemy_speed_scale
 	enemy.waypoint = waypoint
@@ -2847,10 +2889,18 @@ func _game_over() -> void:
 		if held_tower != null and is_instance_valid(held_tower):
 			held_tower.set_held(false)
 			held_tower.position = board.cell_center(from_cell)
+	if _story_overlay != null:
+		_story_overlay.modulate.a = 0.0
+	var was_easy := Progress.easy_mode
+	Progress.note_loss()
+	var softened := (not was_easy) and Progress.easy_mode
 	get_tree().paused = true
 	var page = GAME_OVER_SCENE.instantiate()
 	add_child(page)
+	page.set_level(_level_music_key())
 	page.set_arrived(_reached)
+	if softened:
+		page.add_note("敌人攻势已减弱：攻击力 ×0.7（永久生效）")
 	page.retry_requested.connect(_on_retry_requested)
 	page.menu_requested.connect(_on_menu_requested)
 
@@ -2862,19 +2912,28 @@ func _lose_morale() -> void:
 	_is_over = true
 	if _placing:
 		_cancel_place_mode()
+	if _story_overlay != null:
+		_story_overlay.modulate.a = 0.0
+	var was_easy := Progress.easy_mode
+	Progress.note_loss()
+	var softened := (not was_easy) and Progress.easy_mode
 	get_tree().paused = true
 	var page = GAME_OVER_SCENE.instantiate()
 	add_child(page)
+	page.set_level(_level_music_key())
 	page.set_morale_defeat(_morale, morale_win_threshold)
+	if softened:
+		page.add_note("敌人攻势已减弱：攻击力 ×0.7（永久生效）")
 	page.retry_requested.connect(_on_retry_requested)
 	page.menu_requested.connect(_on_menu_requested)
 
 
-## 撑满一局：胜利页面，复用 GameOver 场景的胜利样式。
+## 撑满一局：先播这关的收尾插画，再弹胜利页面。
 func _win() -> void:
 	if _is_over:
 		return
 	_is_over = true
+	victory = true
 	if _placing:
 		_cancel_place_mode()
 	if _selected_unit_cell != Vector2i(-1, -1):
@@ -2883,21 +2942,59 @@ func _win() -> void:
 	_board_view.queue_redraw()
 	if _dragging:
 		_end_drag_visuals()
-	get_tree().paused = true
-	var page = GAME_OVER_SCENE.instantiate()
-	add_child(page)
-	page.set_victory(_kills)
-	page.retry_requested.connect(_on_retry_requested)
-	page.menu_requested.connect(_on_menu_requested)
+	if _story_overlay != null:
+		_story_overlay.modulate.a = 0.0
+	var index := _level_index()
+	Progress.complete_level(index, {"kills": _kills, "base": _base_hp, "reached": _reached})
+	if index < LEVEL_SCENES.size():
+		# 通关后直接接下一关，中间不弹菜单
+		await _fade_and_change(LEVEL_SCENES[index])
+		return
+	# 第三关通关：播终章，然后回主菜单
+	Music.play("story")
+	if await _play_cutscene("fin"):
+		_fade_to_menu()
+
+
+## 当前是第几关（1 起）。
+func _level_index() -> int:
+	if scene_file_path.ends_with("game_level3.tscn"):
+		return 3
+	if scene_file_path.ends_with("game_level2.tscn"):
+		return 2
+	return 1
+
+
+## 黑场过渡到下一个场景。
+func _fade_and_change(path: String) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 130
+	add_child(layer)
+	var rect := ColorRect.new()
+	rect.color = Color(0, 0, 0, 0)
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(rect)
+	var tween := create_tween()
+	tween.tween_property(rect, "color:a", 1.0, 0.7)
+	await tween.finished
+	get_tree().paused = false
+	get_tree().change_scene_to_file(path)
+
+
+## 黑场回到主菜单。
+func _fade_to_menu() -> void:
+	await _fade_and_change("res://scenes/main_menu.tscn")
 
 
 func _on_retry_requested() -> void:
 	get_tree().paused = false
+	skip_story_next = true
 	get_tree().reload_current_scene()
 
 
 func _on_menu_requested() -> void:
 	get_tree().paused = false
+	skip_story_next = false
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 
@@ -2909,7 +3006,7 @@ func _toast(message: String) -> void:
 ## 打开视觉小说：顶部蓝色「剧情 (V)」按钮和 V 键都走这里。
 ## VN 是全局单例（见 scripts/vn_manager.gd），所以任何场景、任何时刻都能这样调。
 func _open_vn() -> void:
-	VN.open_file(VN_STORY_PATH)
+	VN.open_file(VN.chapter_path(_level_chapter()), {"auto_advance": false, "read_on_entry": true})
 
 
 func _toggle_fullscreen() -> void:

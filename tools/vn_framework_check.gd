@@ -45,7 +45,7 @@ func _run() -> void:
 	check(not vn.can_continue(), "空槽禁用继续")
 	press("流程图")
 	var graph: GraphEdit = vn.menu.body.get_child(0)
-	check(graph.get_connection_list().size() == 4, "标题流程图展示分支和汇合")
+	check(graph.get_connection_list().size() == 12, "标题流程图展示正式序章路线")
 	vn.menu.go_back()
 	press("系统设置")
 	var sliders: Array = vn.menu.body.find_children("*", "HSlider", true, false)
@@ -56,6 +56,8 @@ func _run() -> void:
 	check(not AudioServer.is_bus_mute(0) and is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(0)), 0.4), "主音量恢复至 40%")
 	vn.menu.go_back()
 	press("新游戏")
+	check(vn._layer._story.source_path == vn.PROLOGUE, "新游戏播放正式序章")
+	vn.new_game("res://vn/demo.json")
 	layer = vn._layer
 	check(vn.is_open and paused and layer._backdrop.texture != null and layer._portrait.texture != null, "新游戏进入带立绘的场景")
 	layer.navigate("next_scene")
@@ -130,6 +132,7 @@ func _run() -> void:
 	vn.close()
 	await create_timer(0.35).timeout
 	vn.menu.close()
+	load("res://scripts/game.gd").skip_story_next = true
 	change_scene_to_file("res://scenes/game.tscn")
 	await scene_changed
 	vn.open_file("res://vn/first_level.json")

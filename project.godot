@@ -10,13 +10,20 @@ config_version=5
 
 [application]
 
-config/name="比赛"
+config/name="水寨夜战"
+config/description="明代水寨攻防：海战、守城、反推三关"
+config/version="0.3"
 run/main_scene="res://scenes/loading.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
 
 [autoload]
 
 VN="*res://scripts/vn_manager.gd"
+Music="*res://scripts/music.gd"
+Sfx="*res://scripts/sfx.gd"
+Progress="*res://scripts/progress.gd"
+Dev="*res://scripts/dev_panel.gd"
 
 [display]
 

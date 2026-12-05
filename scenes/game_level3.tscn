@@ -7,8 +7,8 @@
 
 [node name="Game" type="Node2D" unique_id=1368943268]
 script = ExtResource("1_game")
-tutorial_title = "第三关 · 反推滩头"
-tutorial_lines = Array[String](["这一关看士气：杀敌 +2.4，漏怪 −12。", "士气低于 60 就通不了关，杀得慢会被耗死。", "民夫提高粮草产出，但不会攻击，要护住。", "敌人从上方、右方、下方三路反扑。"])
+tutorial_title = ""
+tutorial_lines = Array[String]([])
 sandbox_mode = false
 unit_art_style = "infantry"
 unit_line_of_sight = false
@@ -17,13 +17,13 @@ spear_bonus_range = 1.0
 morale_enabled = true
 story_time_scale = 1.0
 win_needs_morale = true
-morale_win_threshold = 60.0
-morale_start = 55.0
+morale_win_threshold = 55.0
+morale_start = 60.0
 morale_loss_per_unit = 0.0
 morale_loss_per_reach = 12.0
-morale_per_kill = 2.4
+morale_per_kill = 2.0
 morale_regen = 0.0
-morale_drift = 0.5
+morale_drift = 0.0
 morale_center = 50.0
 morale_regen_cap = 85.0
 enemy_art_style = "land"

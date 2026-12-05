@@ -43,6 +43,8 @@ const BODY_FONT_PATH := "res://fonts/ZhiMangXing.ttf"
 @onready var _hint: Label = $PageFrame/Page/Hint
 @onready var _button: Button = $PageFrame/Page/ContinueButton
 
+var _page_audio := AudioStreamPlayer.new()
+var _read_on_entry := false
 var _story: VnStory
 var _page_index := 0
 var _phase := Phase.IDLE
@@ -77,6 +79,9 @@ var _hud_visibility: Dictionary = {}
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	add_child(_page_audio)
+	_dim.gui_input.connect(_on_page_click)
+	_text.gui_input.connect(_on_page_click)
 	_button.focus_mode = Control.FOCUS_ALL
 	_button.pressed.connect(advance)
 	_tools.get_node("Auto").pressed.connect(_toggle_auto)
@@ -144,6 +149,12 @@ func _process(delta: float) -> void:
 			_next_page()
 
 
+func _on_page_click(event: InputEvent) -> void:
+	if _read_on_entry and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		get_viewport().set_input_as_handled()
+		advance()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or _closing or controller.menu.visible:
 		return
@@ -189,6 +200,7 @@ func show_story(story: VnStory, options: Dictionary = {}) -> void:
 		_close_tween.kill()
 	_close_tween = null
 	_story = story
+	_read_on_entry = bool(options.get("read_on_entry", false))
 	_restore_hud()
 	_route.clear()
 	_travel = 0
@@ -265,6 +277,7 @@ func request_close() -> void:
 	if not visible or _closing:
 		return
 	controller.save_game("resume")
+	_page_audio.stop()
 	_closing = true
 	_phase = Phase.IDLE
 	_button.disabled = true
@@ -302,7 +315,13 @@ func _enter_page(index: int) -> void:
 	_update_button()
 	page_changed.emit(_page_index, _story.pages.size())
 	_queue_checkpoint()
-	if _continuous:
+	_page_audio.stop()
+	var sound: String = _story.pages[index].sfx
+	if not sound.is_empty() and ResourceLoader.exists(sound, "AudioStream"):
+		_page_audio.stream = load(sound) as AudioStream
+		if AudioServer.get_driver_name() != "Dummy":
+			_page_audio.play()
+	if _continuous or _read_on_entry:
 		_start_typing()
 
 

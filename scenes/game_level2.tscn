@@ -7,8 +7,8 @@
 
 [node name="Game" type="Node2D" unique_id=1368943268]
 script = ExtResource("1_game")
-tutorial_title = "第二关 · 三桥渡河"
-tutorial_lines = Array[String](["兵也是墙：摆在哪里，敌人就从别处绕。", "悬停放兵时会提示放下后敌人多走 / 少走几格。", "把路彻底堵死，敌人会转去砸最近的墙。", "敌人从上方、右方、下方三个方向来。"])
+tutorial_title = ""
+tutorial_lines = Array[String]([])
 sandbox_mode = false
 unit_art_style = "infantry"
 unit_line_of_sight = false

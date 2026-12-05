@@ -1,0 +1,74 @@
+{
+  "title": "序章 · 倒影",
+  "pages": [
+    {
+      "speaker": "旁白",
+      "text": "嘉靖三十九年夏，永昌堡外的瓯江，潮水正涨。",
+      "background": "res://art/vn/ch0_cover.jpg"
+    },
+    {
+      "speaker": "旁白",
+      "text": "四百年后，同一条河从一座老屋里望出去，还是那片灰蒙蒙的天。",
+      "sfx": "res://audio/vn/ch0_cicada.mp3",
+      "background": "res://art/vn/ch0_bg1.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "最后一件外套塞进箱子。十八年了，只要熬过今晚，明天一早坐上北上的车，就能去真正广阔的天地。",
+      "background": "res://art/vn/ch0_bg1.jpg"
+    },
+    {
+      "speaker": "外婆",
+      "text": "票是外婆托舅舅订的，特地选了靠窗的座。明天车子开过龙湾的时候，记得往窗外望一眼。",
+      "sfx": "res://audio/vn/ch0_phone.mp3",
+      "background": "res://art/vn/ch0_bg1.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "知道啦，不就是一片老农田和河网嘛，从小看到大都看腻了。",
+      "background": "res://art/vn/ch0_bg1.jpg"
+    },
+    {
+      "speaker": "外婆",
+      "text": "傻孩子，以后走远了，想看还看不着呢……书桌抽屉里那台老拍立得，你帮外婆带进永昌堡拍张老宅的照片吧。",
+      "background": "res://art/vn/ch0_bg1.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "现在去？堡里沿河的房子前几年都翻新过一轮了，门牌号您还记得是第几户吗？",
+      "background": "res://art/vn/ch0_bg1.jpg"
+    },
+    {
+      "speaker": "外婆",
+      "text": "人老了，记不清喽。外婆给你画过一张老木窗的草图，就夹在相机包里。我只记得小时候，从桥洞里望过去，正好望见家里的窗。",
+      "background": "res://art/vn/ch0_bg1.jpg"
+    },
+    {
+      "speaker": "旁白",
+      "text": "雨停在傍晚。望舒走到迎恩桥下，蹲在石阶边，把相机包里的草图抽出来。",
+      "sfx": "res://audio/vn/ch0_zipper.mp3",
+      "background": "res://art/vn/ch0_bg2.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "桥洞里的水这么静，能照见什么……",
+      "background": "res://art/vn/ch0_bg2.jpg"
+    },
+    {
+      "speaker": "旁白",
+      "text": "水面忽然泛开一层光，倒影里不是石桥，而是一片芦荡、一条小木船，和船头一盏被雨打得摇晃的渔灯。",
+      "sfx": "res://audio/vn/ch0_water.mp3",
+      "background": "res://art/vn/ch0_bg2.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "船头那个小姑娘……她在哭。",
+      "background": "res://art/vn/ch0_bg2.jpg"
+    },
+    {
+      "speaker": "旁白",
+      "text": "望舒伸手想擦一擦水面，指尖碰到冰凉的河水，倒影碎成一片。",
+      "background": "res://art/vn/ch0_bg2.jpg"
+    }
+  ]
+}

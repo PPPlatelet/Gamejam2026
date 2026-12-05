@@ -122,6 +122,7 @@ static func from_dict(data: Dictionary) -> VnStory:
 			"scene": str(raw.get("scene", raw.get("background", ""))),
 			"next": str(raw.get("next", "")),
 			"background": str(raw.get("background", "")),
+			"sfx": str(raw.get("sfx", "")),
 			"portrait": str(raw.get("portrait", "")),
 			"choices": choices,
 		})

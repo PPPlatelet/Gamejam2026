@@ -50,6 +50,8 @@ const LAND_TEXTURES := {
 	2: preload("res://art/enemies/units/archer.png"),
 }
 const LAND_HEIGHTS := {0: 2.00, 1: 2.10, 2: 2.00}
+## 陆战关的显示名（数值仍沿用船的配置）
+const LAND_NAMES := {0: "浪人", 1: "长枪兵", 2: "弓箭手"}
 
 const TARGET_WIDTHS := {
 	Type.SWORD: 1.95,
@@ -196,7 +198,7 @@ func _ready() -> void:
 func configure(type: Type) -> void:
 	enemy_type = type
 	var data: Dictionary = STATS[type]
-	display_name = data.name
+	display_name = LAND_NAMES.get(type, data.name) if use_land_art else data.name
 	speed_cells = data.speed
 	max_hp = data.hp
 	hp = max_hp
@@ -472,6 +474,8 @@ func _shoot_fire_arrow(victim) -> void:
 	var arrow = FIRE_ARROW_SCRIPT.new()
 	get_parent().add_child(arrow)
 	arrow.position = position
+	# 敌方弓手放箭：比自己家的火矢轻一点，不抢主角的声音
+	Sfx.play("bow", -4.0)
 	arrow.setup(victim, dmg, func(t) -> void:
 		if is_instance_valid(t):
 			t.take_damage(dmg))
@@ -518,6 +522,8 @@ func _bombard(target_node) -> void:
 	var bomb = BOMB_PROJECTILE.new()
 	get_parent().add_child(bomb)
 	bomb.position = position
+	# 敌方抛弹：比自家炮更闷更低，听得出来是「对面」在打
+	Sfx.play("enemy_cannon", -2.0)
 	bomb.target = target_node
 	bomb.on_hit = _blast
 

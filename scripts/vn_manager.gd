@@ -22,7 +22,10 @@ const LAYER_SCENE := preload("res://scenes/vn/vn_layer.tscn")
 const DEFAULT_STORY_PATH := "res://vn/first_level.json"
 const VnStoryClass := preload("res://scripts/vn_story.gd")
 
-const DEMO := "res://vn/demo.json"
+const PROLOGUE := "res://vn/ch0.json"
+const CHAPTER_LEVELS := {"res://vn/ch1.json": 1, "res://vn/ch2.json": 2, "res://vn/ch3.json": 3}
+signal chapter_closed(resume_host: bool)
+var _host_chapter := ""
 const TITLE_SCENE := "res://scenes/main_menu.tscn"
 var storage := preload("res://scripts/vn_storage.gd").new()
 var menu := preload("res://scripts/vn_menu.gd").new()
@@ -51,13 +54,31 @@ func show_title() -> void:
 	menu.action("结束游戏", end_game)
 
 
-func new_game(path: String = DEMO) -> bool:
-	if not open_file(path, {"auto_advance": false}):
+func new_game(path: String = PROLOGUE) -> bool:
+	if not open_file(path, {"auto_advance": false, "read_on_entry": is_chapter(path)}):
 		return false
 	_from_title = true
+	Music.play("story")
 	menu.close()
 	save_game("resume")
 	return true
+
+
+func chapter_path(key: String) -> String:
+	return "res://vn/%s.json" % key
+
+
+func is_chapter(path: String) -> bool:
+	return path in CHAPTER_LEVELS or path == PROLOGUE or path == chapter_path("fin")
+
+
+## 同章读档后继续当前关卡。跨章读档或返回标题时，让原场景结束等待。
+func play_campaign_chapter(key: String) -> bool:
+	_host_chapter = chapter_path(key)
+	if not open_file(_host_chapter, {"auto_advance": false, "read_on_entry": true}):
+		_host_chapter = ""
+		return true
+	return await chapter_closed
 
 
 func can_continue() -> bool:
@@ -102,9 +123,13 @@ func load_game(slot := "1") -> bool:
 	if story == null:
 		return false
 	var from_title := _from_title or not is_open
-	if not open_story(story, {"auto_advance": false}):
+	if is_open and _host_chapter.is_empty() and is_chapter(story.source_path) and story.source_path != _layer._story.source_path:
+		from_title = true
+	if not open_story(story, {"auto_advance": false, "read_on_entry": is_chapter(story.source_path)}):
 		return false
 	_from_title = from_title
+	if is_chapter(story.source_path) and (from_title or not _host_chapter.is_empty()):
+		Music.play("story")
 	menu.close()
 	_layer.restore(state)
 	save_game("resume")
@@ -139,7 +164,7 @@ func show_flowchart(parent_menu := Callable()) -> void:
 		var state: Dictionary = storage.read_slot("resume")
 		story = _story_for_slot(state)
 		if story == null:
-			story = VnStoryClass.from_json_file(DEMO)
+			story = VnStoryClass.from_json_file(PROLOGUE)
 		else:
 			current = state.page
 			for step in state.get("route", []):
@@ -269,14 +294,32 @@ func _on_layer_closed() -> void:
 	is_open = false
 	_closing = false
 	get_tree().paused = _paused_before
-	var title := _return_title or _from_title
+	var path: String = _layer._story.source_path
 	var relocate := _return_title
+	var from_title := _from_title
+	var host := _host_chapter
 	_return_title = false
 	_from_title = false
+	_host_chapter = ""
 	closed.emit()
-	if title:
+	if not host.is_empty():
+		var resume_host := not relocate and path == host
+		chapter_closed.emit(resume_host)
+		if resume_host:
+			return
+	if not relocate and (from_title or not host.is_empty()) and is_chapter(path):
+		if path == PROLOGUE:
+			get_tree().change_scene_to_file(Progress.level_scene(1))
+			return
+		if CHAPTER_LEVELS.has(path):
+			load("res://scripts/game.gd").skip_story_next = true
+			get_tree().change_scene_to_file(Progress.level_scene(CHAPTER_LEVELS[path]))
+			return
+		relocate = true
+	if relocate or from_title or not host.is_empty():
 		var scene := get_tree().current_scene
-		if relocate and scene != null and scene.scene_file_path != TITLE_SCENE:
+		if scene != null and scene.scene_file_path != TITLE_SCENE:
 			get_tree().paused = false
 			get_tree().change_scene_to_file(TITLE_SCENE)
+		Music.play("menu")
 		show_title()

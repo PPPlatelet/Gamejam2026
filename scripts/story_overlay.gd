@@ -116,16 +116,23 @@ func _draw() -> void:
 
 
 func _box_position(view: Vector2) -> Vector2:
+	var pos: Vector2
 	if _at.x >= 0.0 and _at.y >= 0.0:
-		return Vector2(view.x * _at.x, view.y * _at.y) - _box_size * 0.5
-	match _where:
-		"top":
-			return Vector2((view.x - _box_size.x) * 0.5, view.y * 0.075)
-		"bottom":
-			return Vector2((view.x - _box_size.x) * 0.5, view.y * 0.86 - _box_size.y)
-		"left":
-			return Vector2(view.x * 0.035, view.y * 0.16)
-		"right":
-			return Vector2(view.x * 0.965 - _box_size.x, (view.y - _box_size.y) * 0.5)
-		_:
-			return (view - _box_size) * 0.5
+		pos = Vector2(view.x * _at.x, view.y * _at.y) - _box_size * 0.5
+	else:
+		match _where:
+			"top":
+				pos = Vector2((view.x - _box_size.x) * 0.5, view.y * 0.075)
+			"bottom":
+				pos = Vector2((view.x - _box_size.x) * 0.5, view.y * 0.86 - _box_size.y)
+			"left":
+				pos = Vector2(view.x * 0.035, view.y * 0.16)
+			"right":
+				pos = Vector2(view.x * 0.965 - _box_size.x, (view.y - _box_size.y) * 0.5)
+			_:
+				pos = (view - _box_size) * 0.5
+	# 别让字幕被屏幕边缘裁掉（自定义 at 常常贴边）
+	var margin := 16.0
+	pos.x = clampf(pos.x, margin, maxf(margin, view.x - _box_size.x - margin))
+	pos.y = clampf(pos.y, margin, maxf(margin, view.y - _box_size.y - margin))
+	return pos

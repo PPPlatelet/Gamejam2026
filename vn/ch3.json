@@ -1,0 +1,84 @@
+{
+  "title": "第三章 · 出江望海",
+  "pages": [
+    {
+      "speaker": "旁白",
+      "text": "入夜后，瓯江的潮水开始倒灌，一声一声撞在桥洞的石壁上。",
+      "background": "res://art/vn/ch3_cover.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "晚上八点，游人散尽。瓯江的晚潮顺着河道涌进北水门，在石桥洞下撞出阵阵闷响。",
+      "sfx": "res://audio/vn/ch3_tide.mp3",
+      "background": "res://art/vn/ch3_bg1.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "「这就是最后一座通往外江的水门了……穿过这里再往外，就是瓯江和东海。」",
+      "background": "res://art/vn/ch3_bg1.jpg"
+    },
+    {
+      "speaker": "旁白",
+      "text": "水面散开一圈清辉。倒影里的城门高悬着庆贺平倭的红绸灯笼，船队正要出堡。",
+      "background": "res://art/vn/ch3_bg1.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "「阿舟！你长成大姑娘了……船队要出城，倭寇已经平定了吗？」",
+      "background": "res://art/vn/ch3_bg1.jpg"
+    },
+    {
+      "speaker": "旁白",
+      "text": "古今两重水波在桥洞正中央交叠，泛起一圈银白的光晕。夜潮的轰鸣，忽然静了。",
+      "sfx": "res://audio/vn/ch3_tinnitus.mp3",
+      "background": "res://art/vn/ch3_bg1.jpg"
+    },
+    {
+      "speaker": "阿舟",
+      "text": "「……喂？你能听见我说话吗？！」",
+      "background": "res://art/vn/ch3_bg1.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "「我听见了……我听见你的声音了！」",
+      "background": "res://art/vn/ch3_bg1.jpg"
+    },
+    {
+      "speaker": "阿舟",
+      "text": "「打赢啦！堡里的叔伯和邻堡、官军联手反击，把倭船全都赶出瓯江口了！」",
+      "background": "res://art/vn/ch3_bg1.jpg"
+    },
+    {
+      "speaker": "阿舟",
+      "text": "「我问了好几年的问题，今天终于有答案了——河水出了这座桥洞往外流，真的是无边无际的大海！」",
+      "background": "res://art/vn/ch3_bg1.jpg"
+    },
+    {
+      "speaker": "阿舟",
+      "text": "「潮要落了……你明天坐的那个车，靠窗吗？」",
+      "background": "res://art/vn/ch3_bg1.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "「靠窗！外婆特意替我选了靠窗的座！」",
+      "background": "res://art/vn/ch3_bg1.jpg"
+    },
+    {
+      "speaker": "旁白",
+      "text": "潮水退下去。水下的少女把那盏陪了她四年的渔灯，放进桥洞高处的石龛，然后摇船出江。",
+      "background": "res://art/vn/ch3_bg2.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "石龛的青苔里，我摸出半枚带绿锈的嘉靖铜钱——红绳腐朽的印子还留在边上。",
+      "sfx": "res://audio/vn/ch3_stone.mp3",
+      "background": "res://art/vn/ch3_bg2.jpg"
+    },
+    {
+      "speaker": "望舒",
+      "text": "他们当年守住这条狭窄的桥洞，从来不是为了把后人困在旧墙里，而是为了让我们能推开窗，望向更远的天地。",
+      "sfx": "res://audio/vn/ch3_countdown.mp3",
+      "background": "res://art/vn/ch3_bg3.jpg"
+    }
+  ]
+}

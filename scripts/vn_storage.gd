@@ -27,8 +27,14 @@ func write_json(path: String, data: Dictionary) -> bool:
 	file.close()
 	return err == OK and DirAccess.rename_absolute(path + ".tmp", path) == OK
 
+## 工程改名后 user:// 目录也会变化。新目录尚无对应槽时读取旧版存档。
+func existing_path(path: String) -> String:
+	if directory != "user://" or FileAccess.file_exists(path):
+		return path
+	return OS.get_user_data_dir().get_base_dir().path_join("比赛").path_join(path.get_file())
+
 func read_slot(slot: String) -> Dictionary:
-	return read_json(slot_path(slot)) if slot in SLOTS else {}
+	return read_json(existing_path(slot_path(slot))) if slot in SLOTS else {}
 
 func write_slot(slot: String, state: Dictionary) -> bool:
 	return slot in SLOTS and not state.is_empty() and write_json(slot_path(slot), state)
@@ -44,7 +50,7 @@ func configure(key: String, value: float) -> bool:
 	return true
 
 func load_settings() -> void:
-	var saved := read_json(directory.path_join("vn-settings.json"))
+	var saved := read_json(existing_path(directory.path_join("vn-settings.json")))
 	for key in preferences:
 		var value = saved.get(key, preferences[key])
 		if value is float or value is int:
