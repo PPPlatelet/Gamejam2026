@@ -1,4 +1,4 @@
-﻿extends Node2D
+extends Node2D
 
 ## 六边形塔防 · 框架
 ##
@@ -110,6 +110,7 @@ const HexBoardClass := preload("res://scripts/hex_board.gd")
 var _story_lines = preload("res://scripts/story_lines.gd")
 const SpawnWaves := preload("res://scripts/spawn_waves.gd")
 const LEVEL_INTRO_SCENE := preload("res://scenes/level_intro.tscn")
+const TUTORIAL_SCENE := preload("res://scenes/tutorial.tscn")
 const UI_FADE_IN := 1.1
 const INK_BUTTON_TEXTURE := preload("res://assets/ui/ink_button.png")
 const STORY_OVERLAY_SCENE := preload("res://scenes/story_overlay.tscn")
@@ -136,6 +137,9 @@ const ICON_COMMAND := preload("res://assets/ui/icon_command.png")
 @export var obstacle_count := 0
 @export var enemy_speed_cells := 1.0
 @export var level_seed := 20261122
+## 关卡开始前教程卡片的标题与要点（留空则不显示教程）
+@export var tutorial_title := ""
+@export var tutorial_lines: Array[String] = []
 ## 一局时长（秒）：撑到这时候且基地还在，就判胜利。
 @export var match_seconds := 900.0
 ## 以下几个只对“改了配置的关卡”生效，默认保持第一关原数值
@@ -280,6 +284,7 @@ var _hp_bar: Node2D
 var _last_base_damage := -99.0
 var _under_siege := false
 var _water_timer := 2.0
+var _pass_notified := false
 var _last_siege_toast := -10.0
 var _pop_interval_now := 2.0
 var _dock_panel: PanelContainer
@@ -360,13 +365,35 @@ func _ready() -> void:
 	_story_overlay = STORY_OVERLAY_SCENE.instantiate()
 	add_child(_story_overlay)
 	_story_overlay = _story_overlay.get_node("Caption")
-	_toast("按住左边按钮放船；按 L 出怪")
 
-	# 关卡开始动画：黑幕淡出露出网格和基地，播完才开始计时。
-	_play_level_intro()
+	# 先播关卡教程卡片，再播开场淡入；两段都结束才开始计时。
+	_intro_playing = true
+	_start_flow()
 
 	# 想让第一关一开局就自动播剧情，取消下面这行的注释即可：
 	# VN.open_file(VN_STORY_PATH)
+
+
+## 开局流程：教程卡片 → 关卡开场淡入 → 正式开始。
+func _start_flow() -> void:
+	await _play_tutorial()
+	_play_level_intro()
+
+
+## 关卡教程：黑底卡片，点任意处/空格/按钮关闭。
+func _play_tutorial() -> void:
+	if tutorial_lines.is_empty():
+		return
+	$PlaceUI.visible = false
+	_set_ui_alpha(0.0)
+	var layer := CanvasLayer.new()
+	layer.layer = 121
+	add_child(layer)
+	var card = TUTORIAL_SCENE.instantiate()
+	layer.add_child(card)
+	card.setup(tutorial_title, tutorial_lines)
+	await card.finished
+	layer.queue_free()
 
 
 ## 在游戏画面之上套一层关卡开场，播放期间不推进游戏。
@@ -1410,8 +1437,14 @@ func _difficulty_pressure() -> float:
 
 
 ## 抵达基地的敌人持续攻城：每个敌人每秒造成 BASE_DAMAGE_PER_SECOND 点基地伤害。
+## 到 pass_seconds（第一关 13:00）援军接防，攻城不再掉血。
 func _update_siege(delta: float) -> void:
-	if _is_over or _elapsed >= pass_seconds:
+	if _is_over:
+		return
+	if _elapsed >= pass_seconds:
+		if not _pass_notified:
+			_pass_notified = true
+			_center_toast_show("援军接防：城门不再受攻城伤害", 3.0)
 		return
 	var attackers := 0
 	for enemy in _enemies:
@@ -1600,9 +1633,6 @@ func _enter_place_mode(type: int) -> void:
 		return
 
 	_placing = true
-	if not _seen_preview_hint:
-		_seen_preview_hint = true
-		_center_toast_show("兵也是墙：摆在哪里，敌人就往别处绕", 1.8)
 	_place_type = type
 	_place_drag_held = true
 	_select_tower(Vector2i(-1, -1))
@@ -1681,42 +1711,32 @@ func _apply_ghost(mouse_local: Vector2) -> void:
 func _update_route_preview(cell: Vector2i) -> void:
 	if board == null:
 		return
-	var goals := {}
-	var old_lens := {}
+	# 只报“离这次悬停最近的那个出生点”的绕路格数：
+	# 把所有出生点的差值加在一起会把 8 个 +1 说成“多走 8 格”。
+	var best_dist := 1 << 30
+	var best_delta := 0
 	for spawn in board.spawn_cells:
-		goals[spawn] = _route_goal(spawn)
-		old_lens[spawn] = board.find_path(spawn, goals[spawn]).size()
-	board.block(cell, "preview")
-	var total_delta := 0
-	for spawn in board.spawn_cells:
-		var new_cells := board.find_path(spawn, goals[spawn])
-		if new_cells.size() < 2:
-			# 堵死了：敌人会去砸最近的那堵墙
-			new_cells = _breakthrough_route(spawn)
-		if new_cells.size() < 2:
+		var goal: Vector2i = _route_goal(spawn)
+		var old_len: int = board.find_path(spawn, goal).size()
+		if old_len < 2:
 			continue
-		var delta: int = new_cells.size() - int(old_lens[spawn])
-		total_delta += delta
-	board.unblock(cell)
-
-	# 预测线已移除：只保留长度差提示
+		var new_cells := _preview_path(spawn, goal, cell)
+		if new_cells.size() < 2:
+			# 这条路被彻底封死：按“原地砸墙”处理，不算绕路
+			continue
+		var dist: int = board.hex_distance(spawn, cell)
+		if dist < best_dist:
+			best_dist = dist
+			best_delta = new_cells.size() - old_len
 	_ghost_paths = []
-	_ghost_delta = total_delta
+	_ghost_delta = best_delta
 	_board_view.ghost_paths = []
 	_board_view.queue_redraw()
 
-	if _ghost_delta > 0 and not _seen_detour_hint:
-		_seen_detour_hint = true
-		_preview_cell = cell
-		_last_preview_toast = _elapsed
-		_center_toast_show("敌人被你逼得绕远了（多走 %d 格）" % _ghost_delta, 1.6)
-	elif cell != _preview_cell and _ghost_delta != 0 and _elapsed - _last_preview_toast > 0.6:
-		_preview_cell = cell
-		_last_preview_toast = _elapsed
-		if _ghost_delta > 0:
-			_center_toast_show("放下后：敌人多走 %d 格" % _ghost_delta, 1.2)
-		else:
-			_center_toast_show("放下后：敌人少走 %d 格" % absi(_ghost_delta), 1.2)
+
+## 预览用的寻路：把 blocked 当成障碍，但不真的占用棋盘（避免敌人跟着改道）。
+func _preview_path(from: Vector2i, goal: Vector2i, blocked: Vector2i) -> Array[Vector2i]:
+	return board.find_path_excluding(from, goal, blocked)
 
 
 func _clear_route_preview() -> void:
@@ -1957,6 +1977,13 @@ func _try_move_unit(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 
 	board.unblock(start_cell)
 	var route := board.find_path(start_cell, to_cell)
+	if route.size() < 2:
+		# 路被自己的单位围死了：不扣指挥点，也不沿直线穿墙
+		if start_cell != board.base_cell:
+			board.block(start_cell, "unit")
+		board.block(from_cell, "unit")
+		_toast("路被堵住了，绕不过去")
+		return false
 	if start_cell != board.base_cell:
 		board.block(start_cell, "unit")
 	if to_cell != board.base_cell:

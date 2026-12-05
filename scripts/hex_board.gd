@@ -151,10 +151,16 @@ func _cell_before(a: Vector2i, b: Vector2i) -> bool:
 
 
 func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
+	return find_path_excluding(start, goal, Vector2i(-99999, -99999))
+
+
+## 同 find_path，但额外把 extra 当成障碍（不修改棋盘状态）。
+## 悬停预览走这条，保证与实际行军用同一套起点、终点与障碍判定。
+func find_path_excluding(start: Vector2i, goal: Vector2i, extra: Vector2i) -> Array[Vector2i]:
 	var path: Array[Vector2i] = []
 	if not is_inside(start) or not is_inside(goal):
 		return path
-	if is_blocked(start) or is_blocked(goal):
+	if is_blocked(start) or is_blocked(goal) or start == extra or goal == extra:
 		return path
 	if start == goal:
 		path.append(start)
@@ -188,7 +194,7 @@ func find_path(start: Vector2i, goal: Vector2i) -> Array[Vector2i]:
 
 		var current_g: int = g_score[current]
 		for neighbor in neighbors(current):
-			if is_blocked(neighbor):
+			if neighbor == extra or is_blocked(neighbor):
 				continue
 			var tentative := current_g + 1
 			if tentative < int(g_score.get(neighbor, 1000000)):

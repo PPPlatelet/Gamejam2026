@@ -19,7 +19,7 @@ func _initialize() -> void:
 	await process_frame
 	game._intro_playing = false
 	for child in game.get_children():
-		if child is CanvasLayer and child.layer == 120:
+		if child is CanvasLayer and (child.layer == 120 or child.layer == 121):
 			child.queue_free()
 	Engine.time_scale = 60.0
 

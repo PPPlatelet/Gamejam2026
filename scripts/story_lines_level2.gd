@@ -716,7 +716,7 @@ const LINES := [
 		"when": {"type": "time", "seconds": 100.0},
 		"where": "top",
 		"seconds": 4.5,
-		"text": "悬停放兵时，会画出放下后的新路线——看一眼再放。",
+		"text": "把兵摆在桥头，敌人就得绕路——先想好摆哪儿。",
 	},
 	{
 		"id": "l2_ev_low",

@@ -1,4 +1,4 @@
-extends SceneTree
+﻿extends SceneTree
 
 ## 训练/压测用：按策略自动玩一局，输出一行结果。
 ## godot --headless --path . --script res://tools/train_agent.gd
@@ -28,7 +28,7 @@ func _initialize() -> void:
 	await process_frame
 	game._intro_playing = false
 	for child in game.get_children():
-		if child is CanvasLayer and child.layer == 120:
+		if child is CanvasLayer and (child.layer == 120 or child.layer == 121):
 			child.queue_free()
 	Engine.time_scale = 60.0
 
