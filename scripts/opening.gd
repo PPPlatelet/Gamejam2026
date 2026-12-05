@@ -77,7 +77,10 @@ func _ready() -> void:
 	_play_intro_then_pages()
 
 
-## 先播一次永昌堡抗倭的介绍插画，再进原有的开场幻灯片。
+## 先播序章（七段插画），再进原有的开场幻灯片。
+const PROLOGUE_KEYS := ["intro", "l1_start", "l1_end", "l2_start", "l2_end", "l3_start", "l3_end"]
+
+
 func _play_intro_then_pages() -> void:
 	if CutsceneClass.intro_played:
 		_play()
@@ -86,10 +89,13 @@ func _play_intro_then_pages() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 122
 	add_child(layer)
-	var card = CUTSCENE_SCENE.instantiate()
-	layer.add_child(card)
-	card.play("intro")
-	await card.finished
+	for key in PROLOGUE_KEYS:
+		var card = CUTSCENE_SCENE.instantiate()
+		layer.add_child(card)
+		card.play(key)
+		await card.finished
+		card.queue_free()
+		await get_tree().process_frame
 	layer.queue_free()
 	_play()
 
