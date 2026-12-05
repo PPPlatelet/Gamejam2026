@@ -7,6 +7,7 @@
 
 [node name="Game" type="Node2D" unique_id=1368943268]
 script = ExtResource("1_game")
+diff_weight_ships = 3.0
 tutorial_title = "第一关 · 水寨夜战"
 tutorial_lines = Array[String](["船既是火力点，也是路障：把水路挡住，敌人就得绕。", "拖住左侧按钮再拖到格子上放船，右键取消。", "停在基地格上的船可以花粮草修满。", "按 P 显示 / 隐藏敌人的行进路线。"])
 show_paths_by_default = true
