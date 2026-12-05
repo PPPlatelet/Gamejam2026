@@ -7,7 +7,7 @@ extends Node
 ##   Sfx.play("bow", -6.0)              敌方弓箭手
 ##
 ## 素材在 audio/sfx/，每个音效 2~3 个变体，播放时随机取一个并轻微改音高，
-## 避免同一门炮连着开火听起来像复读。同一声部有最小间隔，声音多了自动丢掉最老的。
+## 避免同一门炮连着开火听起来像复读。同一声部有最小间隔，同时响的太多就丢掉新的那一次。
 
 const LIB := {
 	"cannon": [
@@ -35,7 +35,7 @@ const PITCH := {
 	"bow": Vector2(0.95, 1.08),
 }
 ## 同一声部两次播放的最小间隔（秒），防止一瞬间叠成噪音墙。
-const MIN_GAP := {"cannon": 0.05, "rocket": 0.035, "bow": 0.035}
+const MIN_GAP := {"cannon": 0.04, "rocket": 0.035, "bow": 0.035}
 const MAX_VOICES := 14
 ## 走独立的 SFX 总线，Master 上挂了限幅器，多门炮一起响也不会削顶爆音。
 const BUS := "SFX"
@@ -77,6 +77,7 @@ func play(kind: String, offset_db := 0.0) -> void:
 	player.stream = stream
 	player.pitch_scale = randf_range(pitch_range.x, pitch_range.y)
 	player.volume_db = float(VOLUME.get(kind, -6.0)) + offset_db + randf_range(-1.5, 1.0)
+	print("SFXPLAY ", kind, " ", stream.resource_path.get_file() if stream.resource_path != "" else "?")
 	player.play()
 
 

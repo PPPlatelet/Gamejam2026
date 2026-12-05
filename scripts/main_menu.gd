@@ -8,7 +8,7 @@ extends Control
 
 const LEVEL_SCENES := ["res://scenes/game.tscn", "res://scenes/game_level2.tscn", "res://scenes/game_level3.tscn"]
 const LEVEL_NAMES := ["第一关 · 水寨夜战", "第二关 · 三桥渡河", "第三关 · 反推滩头"]
-const BACKGROUND := "res://opening/02_shattered_land.png"
+const BACKGROUND := "res://art/cutscenes/intro.png"
 const BASE_ZOOM := 1.04
 
 @onready var _bg: TextureRect = %Background
