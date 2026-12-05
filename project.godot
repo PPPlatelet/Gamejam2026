@@ -13,7 +13,7 @@ config_version=5
 [application]
 
 config/name="比赛"
-run/main_scene="res://scenes/opening.tscn"
+run/main_scene="res://scenes/loading.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
