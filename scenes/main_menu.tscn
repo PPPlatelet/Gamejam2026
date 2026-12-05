@@ -137,8 +137,8 @@ theme_override_constants/shadow_offset_x = 3
 theme_override_constants/shadow_offset_y = 4
 theme_override_constants/shadow_outline_size = 8
 theme_override_fonts/font = SubResource("SystemFont_serif")
-theme_override_font_sizes/font_size = 100
-text = "THE LANDS"
+theme_override_font_sizes/font_size = 104
+text = "水寨夜战"
 vertical_alignment = 1
 
 [node name="TitleCn" type="Label" parent="."]
@@ -150,7 +150,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.84, 0.72, 0.48, 0.95)
 theme_override_fonts/font = SubResource("SystemFont_serif")
 theme_override_font_sizes/font_size = 30
-text = "六 边 之 地"
+text = "永 昌 堡 · 桥 洞 里 有 明 天"
 vertical_alignment = 1
 
 [node name="Divider" type="ColorRect" parent="."]
@@ -246,7 +246,7 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.88, 0.86, 0.8, 0.42)
 theme_override_fonts/font = SubResource("SystemFont_sans")
 theme_override_font_sizes/font_size = 15
-text = "v0.1 · 开始菜单为占位版本，后续替换"
+text = "v0.3 · 2026 开源游戏大赛参赛作品"
 vertical_alignment = 1
 
 [node name="KeyHint" type="Label" parent="."]

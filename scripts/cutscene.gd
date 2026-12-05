@@ -13,6 +13,8 @@ extends Control
 ##   await card.finished
 
 signal finished
+## Esc 主动跳过时额外发一次，序章用它一次性退出全部片段
+signal skipped
 
 const DATA := preload("res://scripts/cutscene_data.gd")
 const CHAPTERS := preload("res://scripts/vn_chapters.gd")
@@ -31,6 +33,7 @@ static var intro_played := false
 var _pages: Array = []
 var _index := 0
 var _done := false
+var _skipped := false
 var _last_image := ""
 
 
@@ -102,6 +105,15 @@ func finish() -> void:
 	tween.tween_property(self, "modulate:a", 0.0, 0.3)
 	await tween.finished
 	finished.emit()
+	if _skipped:
+		skipped.emit()
+
+
+func _skip() -> void:
+	if _done:
+		return
+	_skipped = true
+	finish()
 
 
 func _ready() -> void:
@@ -114,7 +126,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _done:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
-		finish()
+		_skip()
 		return
 	if event is InputEventMouseButton and event.pressed:
 		advance()

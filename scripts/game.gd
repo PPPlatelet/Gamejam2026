@@ -1319,12 +1319,12 @@ func _add_resource_item(icon: Texture2D) -> Label:
 	rect.custom_minimum_size = Vector2(38, 38)
 	rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var label := Label.new()
-	label.add_theme_font_override("font", SongFont.make(400.0))
-	label.add_theme_font_size_override("font_size", 26)
-	label.add_theme_color_override("font_color", Color(0.14, 0.14, 0.15))
-	label.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.35))
-	label.add_theme_constant_override("shadow_offset_x", 1)
-	label.add_theme_constant_override("shadow_offset_y", 1)
+	label.add_theme_font_override("font", SongFont.make(600.0))
+	label.add_theme_font_size_override("font_size", 34)
+	label.add_theme_color_override("font_color", Color(0.10, 0.10, 0.11))
+	label.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.55))
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 2)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	group.add_child(rect)
 	group.add_child(label)
@@ -1597,14 +1597,14 @@ func _add_text_item(title_text: String) -> Label:
 	group.add_theme_constant_override("separation", 6)
 	var title := Label.new()
 	title.text = title_text
-	title.add_theme_font_override("font", SongFont.make(400.0))
-	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", Color(0.35, 0.30, 0.26))
+	title.add_theme_font_override("font", SongFont.make(600.0))
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", Color(0.24, 0.22, 0.20))
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var value := Label.new()
-	value.add_theme_font_override("font", SongFont.make(400.0))
-	value.add_theme_font_size_override("font_size", 26)
-	value.add_theme_color_override("font_color", Color(0.14, 0.14, 0.15))
+	value.add_theme_font_override("font", SongFont.make(600.0))
+	value.add_theme_font_size_override("font_size", 34)
+	value.add_theme_color_override("font_color", Color(0.10, 0.10, 0.11))
 	value.add_theme_color_override("font_shadow_color", Color(1, 1, 1, 0.35))
 	value.add_theme_constant_override("shadow_offset_x", 1)
 	value.add_theme_constant_override("shadow_offset_y", 1)
@@ -2906,9 +2906,12 @@ func _game_over() -> void:
 		if held_tower != null and is_instance_valid(held_tower):
 			held_tower.set_held(false)
 			held_tower.position = board.cell_center(from_cell)
+	if _story_overlay != null:
+		_story_overlay.modulate.a = 0.0
 	get_tree().paused = true
 	var page = GAME_OVER_SCENE.instantiate()
 	add_child(page)
+	page.set_level(_level_music_key())
 	page.set_arrived(_reached)
 	page.retry_requested.connect(_on_retry_requested)
 	page.menu_requested.connect(_on_menu_requested)
@@ -2921,9 +2924,12 @@ func _lose_morale() -> void:
 	_is_over = true
 	if _placing:
 		_cancel_place_mode()
+	if _story_overlay != null:
+		_story_overlay.modulate.a = 0.0
 	get_tree().paused = true
 	var page = GAME_OVER_SCENE.instantiate()
 	add_child(page)
+	page.set_level(_level_music_key())
 	page.set_arrived(_reached)
 	page.retry_requested.connect(_on_retry_requested)
 	page.menu_requested.connect(_on_menu_requested)
@@ -2946,9 +2952,12 @@ func _win() -> void:
 	if scene_file_path.ends_with("game_level3.tscn"):
 		Music.play("story")
 		await _play_cutscene("fin")
+	if _story_overlay != null:
+		_story_overlay.modulate.a = 0.0
 	get_tree().paused = true
 	var page = GAME_OVER_SCENE.instantiate()
 	add_child(page)
+	page.set_level(_level_music_key())
 	page.set_victory(_kills)
 	page.retry_requested.connect(_on_retry_requested)
 	page.menu_requested.connect(_on_menu_requested)

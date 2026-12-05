@@ -96,9 +96,13 @@ func _play_intro_then_pages() -> void:
 		var card = CUTSCENE_SCENE.instantiate()
 		layer.add_child(card)
 		card.play(key)
+		var skipped := [false]
+		card.skipped.connect(func(): skipped[0] = true)
 		await card.finished
 		card.queue_free()
 		await get_tree().process_frame
+		if skipped[0]:
+			break
 	layer.queue_free()
 	Music.play("menu")
 	_play()

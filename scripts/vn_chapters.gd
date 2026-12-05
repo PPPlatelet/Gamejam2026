@@ -28,7 +28,7 @@ const CHAPTERS := {
 	"ch1": {
 		"title": "第一章 · 望烽守家",
 		"pages": [
-			{"image": IMG + "ch1_cover.jpg", "speaker": "旁白", "text": "第一章《望烽守家》"},
+			{"image": IMG + "ch1_cover.jpg", "speaker": "旁白", "text": "雨下了一整天。永昌堡的石板路被冲得发亮，河面上浮着一层碎光。"},
 			{"image": IMG + "ch1_bg1.jpg", "speaker": "望舒", "text": "雨把永昌堡浇得发白。王氏宗祠的门没锁，我推门进去时，肩上已经湿了一片。", "sfx": AUD + "ch1_door_slow.mp3"},
 			{"speaker": "望舒", "text": "偏厅陈列室里，玻璃展柜后放着一盏熏黑的竹编渔灯，灯柄上还缠着半截褪成灰白的布符。"},
 			{"speaker": "望舒", "text": "展签写着：「明嘉靖年间永昌堡民间竹编渔灯，灯柄残存龙湾汤和庙护海平安符半枚」。"},
@@ -49,7 +49,7 @@ const CHAPTERS := {
 	"ch2": {
 		"title": "第二章 · 守城望敌",
 		"pages": [
-			{"image": IMG + "ch2_cover.jpg", "speaker": "旁白", "text": "第二章《守城望敌》"},
+			{"image": IMG + "ch2_cover.jpg", "speaker": "旁白", "text": "雨停了。夕阳从云缝里漏下来，把湿漉漉的青石板照得发亮。"},
 			{"image": IMG + "ch2_bg1.jpg", "speaker": "望舒", "text": "雨过天晴，夕阳把青石板照得发亮。我沿着河岸走上第二座石桥——御史桥。", "sfx": AUD + "ch2_steps_grass.mp3"},
 			{"speaker": "望舒", "text": "迎恩桥那边不是，再往里走就是御史桥了……如果穿过这座桥真的能跨越时间，那水底下的小船家，是不是也平安熬过那场大火了？"},
 			{"speaker": "旁白", "text": "水面那头，两侧赫然立起了崭新的条石城墙与水门。城墙筑起来了，已经是建堡之后。"},
@@ -72,7 +72,7 @@ const CHAPTERS := {
 	"ch3": {
 		"title": "第三章 · 出江望海",
 		"pages": [
-			{"image": IMG + "ch3_cover.jpg", "speaker": "旁白", "text": "第三章《出江望海》"},
+			{"image": IMG + "ch3_cover.jpg", "speaker": "旁白", "text": "入夜后，瓯江的潮水开始倒灌，一声一声撞在桥洞的石壁上。"},
 			{"image": IMG + "ch3_bg1.jpg", "speaker": "望舒", "text": "晚上八点，游人散尽。瓯江的晚潮顺着河道涌进北水门，在石桥洞下撞出阵阵闷响。", "sfx": AUD + "ch3_tide.mp3"},
 			{"speaker": "望舒", "text": "「这就是最后一座通往外江的水门了……穿过这里再往外，就是瓯江和东海。」"},
 			{"speaker": "旁白", "text": "水面散开一圈清辉。倒影里的城门高悬着庆贺平倭的红绸灯笼，船队正要出堡。"},
@@ -92,7 +92,7 @@ const CHAPTERS := {
 	"fin": {
 		"title": "终章 · 明天",
 		"pages": [
-			{"image": IMG + "fin_cover.jpg", "speaker": "旁白", "text": "终章《明天》"},
+			{"image": IMG + "fin_cover.jpg", "speaker": "旁白", "text": "天还没亮，车站的广播已经响了。"},
 			{"image": IMG + "fin_bg1.jpg", "speaker": "望舒", "text": "天刚蒙蒙亮，我把那张拍着老木窗与桥洞的相纸塞进寄往外婆家的信封。那半枚明代铜钱，被我穿上一根红绳挂在胸口。", "sfx": AUD + "fin_train.mp3"},
 			{"speaker": "望舒", "text": "04车，06F座。靠窗。"},
 			{"speaker": "望舒", "text": "列车驶出温州南站，往龙湾与瓯江口的方向加速。破晓的朝阳从东海的天际线上一寸寸升起来。"},
