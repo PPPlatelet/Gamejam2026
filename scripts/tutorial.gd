@@ -37,12 +37,19 @@ func _ready() -> void:
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.35)
 
 
+func _gui_input(event: InputEvent) -> void:
+	# 点击卡片以外的空白区域也能关闭（根节点铺满全屏，负责接这一下）
+	if _done:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_close()
+		accept_event()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _done:
 		return
-	if event is InputEventMouseButton and event.pressed:
-		_close()
-	elif event is InputEventKey and event.pressed and not event.echo:
+	if event is InputEventKey and event.pressed and not event.echo:
 		_close()
 
 
