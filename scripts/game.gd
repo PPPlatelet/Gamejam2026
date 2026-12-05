@@ -116,6 +116,7 @@ const STATS_PANEL_SCENE := preload("res://scenes/stats_panel.tscn")
 const HexBoardClass := preload("res://scripts/hex_board.gd")
 var _story_lines = preload("res://scripts/story_lines.gd")
 const LEVEL_INTRO_SCENE := preload("res://scenes/level_intro.tscn")
+const CUTSCENE_SCENE := preload("res://scenes/cutscene.tscn")
 const TUTORIAL_SCENE := preload("res://scenes/tutorial.tscn")
 const UI_FADE_IN := 1.1
 const INK_BUTTON_TEXTURE := preload("res://assets/ui/ink_button.png")
@@ -375,10 +376,32 @@ func _ready() -> void:
 	# VN.open_file(VN_STORY_PATH)
 
 
-## 开局流程：教程卡片 → 关卡开场淡入 → 正式开始。
+## 开局流程：剧情插画 → 教程卡片 → 关卡开场淡入 → 正式开始。
 func _start_flow() -> void:
+	await _play_cutscene(_level_key() + "_start")
 	await _play_tutorial()
 	_play_level_intro()
+
+
+## 当前关卡键：l1 / l2 / l3，用于取剧情片段。
+func _level_key() -> String:
+	if scene_file_path.ends_with("game_level3.tscn"):
+		return "l3"
+	if scene_file_path.ends_with("game_level2.tscn"):
+		return "l2"
+	return "l1"
+
+
+## 播放一段剧情插画（点任意处 / 空格翻页，Esc 跳过）。
+func _play_cutscene(key: String) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 122
+	add_child(layer)
+	var card = CUTSCENE_SCENE.instantiate()
+	layer.add_child(card)
+	card.play(key)
+	await card.finished
+	layer.queue_free()
 
 
 ## 关卡教程：黑底卡片，点任意处/空格/按钮关闭。
@@ -2891,7 +2914,7 @@ func _lose_morale() -> void:
 	page.menu_requested.connect(_on_menu_requested)
 
 
-## 撑满一局：胜利页面，复用 GameOver 场景的胜利样式。
+## 撑满一局：先播这关的收尾插画，再弹胜利页面。
 func _win() -> void:
 	if _is_over:
 		return
@@ -2904,6 +2927,7 @@ func _win() -> void:
 	_board_view.queue_redraw()
 	if _dragging:
 		_end_drag_visuals()
+	await _play_cutscene(_level_key() + "_end")
 	get_tree().paused = true
 	var page = GAME_OVER_SCENE.instantiate()
 	add_child(page)

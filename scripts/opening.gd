@@ -9,6 +9,8 @@ extends Control
 ## 图片放在 res://opening/ 下，换成你自己的图时保持 16:9 左右最好看。
 
 const MENU_SCENE := "res://scenes/main_menu.tscn"
+const CUTSCENE_SCENE := preload("res://scenes/cutscene.tscn")
+const CutsceneClass := preload("res://scripts/cutscene.gd")
 
 ## 每个字出现需要多少秒（打字符速度）。
 const CHAR_SECONDS := 0.045
@@ -72,6 +74,23 @@ func _ready() -> void:
 	_hint.modulate.a = 0.0
 	_skip_button.modulate.a = 0.0
 	_curtain.modulate.a = 1.0
+	_play_intro_then_pages()
+
+
+## 先播一次永昌堡抗倭的介绍插画，再进原有的开场幻灯片。
+func _play_intro_then_pages() -> void:
+	if CutsceneClass.intro_played:
+		_play()
+		return
+	CutsceneClass.intro_played = true
+	var layer := CanvasLayer.new()
+	layer.layer = 122
+	add_child(layer)
+	var card = CUTSCENE_SCENE.instantiate()
+	layer.add_child(card)
+	card.play("intro")
+	await card.finished
+	layer.queue_free()
 	_play()
 
 
