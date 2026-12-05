@@ -50,6 +50,8 @@ const LAND_TEXTURES := {
 	2: preload("res://art/enemies/units/archer.png"),
 }
 const LAND_HEIGHTS := {0: 2.00, 1: 2.10, 2: 2.00}
+## 陆战关的显示名（数值仍沿用船的配置）
+const LAND_NAMES := {0: "浪人", 1: "长枪兵", 2: "弓箭手"}
 
 const TARGET_WIDTHS := {
 	Type.SWORD: 1.95,
@@ -196,7 +198,7 @@ func _ready() -> void:
 func configure(type: Type) -> void:
 	enemy_type = type
 	var data: Dictionary = STATS[type]
-	display_name = data.name
+	display_name = LAND_NAMES.get(type, data.name) if use_land_art else data.name
 	speed_cells = data.speed
 	max_hp = data.hp
 	hp = max_hp

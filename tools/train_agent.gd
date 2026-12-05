@@ -5,6 +5,7 @@
 ## 环境变量：LEVEL=2|3  STRATEGY=名字  RESERVE=预留粮草
 
 const LEVELS := {
+	"1": "res://scenes/game.tscn",
 	"2": "res://scenes/game_level2.tscn",
 	"3": "res://scenes/game_level3.tscn",
 }

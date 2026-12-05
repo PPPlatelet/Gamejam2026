@@ -21,13 +21,6 @@ const INFANTRY_DESCS := {
 	2: "范围伤害 · 输出低于火枪兵",
 	3: "不攻击 · 粮草产出 +30%（最多 +120%）",
 }
-## 步兵头像（旧版，保留备用）
-const INFANTRY_PORTRAITS := {
-	3: preload("res://art/units/portraits/labor.png"),
-	0: preload("res://art/units/portraits/spear.png"),
-	1: preload("res://art/units/portraits/musket.png"),
-	2: preload("res://art/units/portraits/cannon.png"),
-}
 ## 步兵选兵按钮的水墨徽章（与第一关图标同一规格）
 const INFANTRY_EMBLEMS := {
 	0: preload("res://assets/ui/emblem_spear.png"),
@@ -122,7 +115,6 @@ const STATS_PANEL_SCENE := preload("res://scenes/stats_panel.tscn")
 
 const HexBoardClass := preload("res://scripts/hex_board.gd")
 var _story_lines = preload("res://scripts/story_lines.gd")
-const SpawnWaves := preload("res://scripts/spawn_waves.gd")
 const LEVEL_INTRO_SCENE := preload("res://scenes/level_intro.tscn")
 const TUTORIAL_SCENE := preload("res://scenes/tutorial.tscn")
 const UI_FADE_IN := 1.1
@@ -575,15 +567,15 @@ func _unhandled_input(event: InputEvent) -> void:
 				_select_tower(Vector2i(-1, -1))
 				_refresh_move_markers()
 	elif event is InputEventKey and not event.echo:
-		# F2：在第一关 / 第二关之间切换（方便测试）
-		if event.keycode == KEY_F2 and event.pressed:
+		# F2：在第一关 / 第二关之间切换（仅调试版可用）
+		if OS.is_debug_build() and event.keycode == KEY_F2 and event.pressed:
 			var other_level := "res://scenes/game_level2.tscn"
 			if scene_file_path.ends_with("game_level2.tscn"):
 				other_level = "res://scenes/game.tscn"
 			get_tree().change_scene_to_file(other_level)
 			return
-		# J 按住不放时按 1~4 出指定的敌人；只按 J 则开关状态窗口。
-		if event.keycode == KEY_J:
+		# J 按住不放时按 1~4 出指定的敌人；只按 J 则开关状态窗口（仅调试版可用）
+		if OS.is_debug_build() and event.keycode == KEY_J:
 			if event.pressed:
 				_j_held = true
 				_j_used_for_spawn = false
@@ -622,7 +614,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_V:
 				_open_vn()
 			KEY_L:
-				_spawn_enemy()
+				if OS.is_debug_build():
+					_spawn_enemy()
 			KEY_R:
 				get_tree().reload_current_scene()
 			KEY_F11:
@@ -913,7 +906,7 @@ func _try_build(cell: Vector2i, type := 0, from_base := false) -> bool:
 		_center_toast_show("指挥点不足：%s 需要 %d" % [stats.name, int(command_cost)])
 		return false
 	if _supplies < _unit_cost(stats):
-		_center_toast_show("粮草不足：%s 需要 %d" % [stats.name, int(_unit_cost(stats))])
+		_center_toast_show("粮草不足：%s 需要 %d" % [stats.name, int(round(_unit_cost(stats)))])
 		return false
 
 	_command -= command_cost
@@ -1130,7 +1123,7 @@ func _build_unit_buttons() -> void:
 		if unit_art_style == "infantry":
 			shown_desc = str(INFANTRY_DESCS.get(type, shown_desc))
 		button.tooltip_text = "%s（%d粮草）\n%s\n血量 %d" % [
-			shown_name, int(_unit_cost(stats)), shown_desc, int(stats.hp)
+			shown_name, int(round(_unit_cost(stats))), shown_desc, int(stats.hp)
 		]
 		button.button_down.connect(_on_unit_button_down.bind(type))
 		button.pressed.connect(_on_unit_button_pressed.bind(type))
@@ -1635,7 +1628,7 @@ func _enter_place_mode(type: int) -> void:
 		_center_toast_show("指挥点不足：%s 需要 %d" % [stats.name, int(command_cost)])
 		return
 	if _supplies < _unit_cost(stats):
-		_center_toast_show("粮草不足：%s 需要 %d" % [stats.name, int(_unit_cost(stats))])
+		_center_toast_show("粮草不足：%s 需要 %d" % [stats.name, int(round(_unit_cost(stats)))])
 		return
 
 	_placing = true
@@ -1784,7 +1777,7 @@ func _try_place(cell: Vector2i) -> void:
 		return
 	var stats: Dictionary = UnitClass.STATS[_place_type]
 	if _supplies < _unit_cost(stats):
-		_toast("粮草不足：%s 需要 %d" % [stats.name, int(_unit_cost(stats))])
+		_toast("粮草不足：%s 需要 %d" % [stats.name, int(round(_unit_cost(stats)))])
 		return
 	if not _can_place(cell):
 		_toast("这里不能放")
