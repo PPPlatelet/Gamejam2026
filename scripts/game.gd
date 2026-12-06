@@ -680,8 +680,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				_board_view.show_numbers = not _board_view.show_numbers
 				_board_view.queue_redraw()
 				_toast("格子编号：" + ("开" if _board_view.show_numbers else "关"))
-			KEY_V:
-				_open_vn()
 			KEY_L:
 				if OS.is_debug_build():
 					_spawn_enemy()
@@ -2352,9 +2350,16 @@ func _spawn_enemy(type := -1, from_cell := Vector2i(-1, -1), group := "") -> voi
 		return
 	if type < 0:
 		type = _random_enemy_type()
+	# 只从真正空着的出生格出场；全被占满时这一只就延后，而不是硬塞进已有单位的格子
+	var open_cells: Array[Vector2i] = []
+	for c in board.spawn_cells:
+		if _is_spawnable(c):
+			open_cells.append(c)
+	if open_cells.is_empty():
+		return
 	var spawn := from_cell
-	if spawn == Vector2i(-1, -1) or not _is_spawnable(spawn):
-		spawn = board.spawn_cells[0]
+	if spawn == Vector2i(-1, -1) or not open_cells.has(spawn):
+		spawn = open_cells[_rng.randi_range(0, open_cells.size() - 1)]
 	var waypoint := Vector2i(-1, -1)
 	if random_waypoint and _rng.randf() < 0.45:
 		waypoint = _pick_waypoint(spawn)
@@ -2540,6 +2545,9 @@ func _route_goal(from_cell: Vector2i) -> Vector2i:
 
 ## 浮空基地血条：没有水寨贴图的关卡用，受击后或血量低于一半才亮。
 func _build_hp_bar() -> void:
+	# 士气关（第三关）的输赢只看士气，不显示基地血条，避免误导
+	if win_needs_morale:
+		return
 	if base_hp_cell == Vector2i(-1, -1):
 		return
 	var script := load("res://scripts/hp_float_bar.gd")

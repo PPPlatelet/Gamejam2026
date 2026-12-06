@@ -17,6 +17,7 @@ var _info: Label
 var _keys := {}
 var _latched := false
 var _speed_index := 0
+var _speed_button: Button
 
 
 func _ready() -> void:
@@ -114,6 +115,7 @@ func _build() -> void:
 	row5.add_theme_constant_override("separation", 6)
 	box.add_child(row5)
 	var speed := _make_button("时间 ×1")
+	_speed_button = speed
 	speed.pressed.connect(_cycle_speed.bind(speed))
 	row5.add_child(speed)
 	var spawn := _make_button("刷怪")
@@ -200,6 +202,12 @@ func _toggle() -> void:
 	visible = not visible
 	if visible:
 		Engine.time_scale = 1.0
+	else:
+		# 关闭面板时把时间倍率复位，避免 ×10 悄悄留在游戏里
+		Engine.time_scale = 1.0
+		_speed_index = 0
+		if _speed_button != null:
+			_speed_button.text = "时间 ×1"
 
 
 func _current_game():
