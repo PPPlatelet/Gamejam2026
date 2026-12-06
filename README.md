@@ -3,7 +3,7 @@
 # 水寨夜战 · Ming Naval Tower Defense
 
 [![Engine](https://img.shields.io/badge/Engine-Godot%204.7.2-478cbf)](https://godotengine.org/)
-[![Code License](https://img.shields.io/badge/License-MIT-2ea44f)](LICENSE)
+[![Code License](https://img.shields.io/badge/License-AGPL--3.0--only-663399)](LICENSE)
 [![Assets License](https://img.shields.io/badge/Assets-CC%20BY%204.0-d97706)](LICENSES/CC-BY-4.0.txt)
 
 > 2026 开源游戏开发大赛参赛作品。三关一条线：**海战迎敌 → 守城堵路 → 出城反推**。
@@ -27,6 +27,10 @@
 **与赛题「守 · 望」的关联**：守的是永昌堡的水门与城门，望的是四百年后仍在的河与桥；玩法上「守住路」与叙事上「守住家」是同一件事。
 
 ## 二、操作说明
+
+### 在 Dora SSR 中运行
+
+下载同一发行版的 `ShuiZhaiYeZhan-Dora.zip`，解压至 Dora SSR 1.10.2 工作区，运行目录中的 `init.lua`。命令行用法见 [Dora 运行说明](dora/README-Dora.md)。
 
 ### 启动与退出
 
@@ -58,9 +62,9 @@
 
 | 范围 | 许可 | 说明 |
 |---|---|---|
-| 项目原创代码（`scripts/`、`scenes/`、`shaders/`、`tools/`） | **MIT**，全文见 [LICENSE](LICENSE) | 可商用、可修改，需保留版权与许可声明 |
+| 项目原创代码（`scripts/`、`scenes/`、`shaders/`、`tools/`、`init.lua`） | **AGPL-3.0-only**，全文见 [LICENSE](LICENSE) | 分发运行包时提供对应源码；修改版还须遵守 AGPL 的网络交互条款 |
 | 团队原创非代码资产（`art/`、`assets/ships/`、`assets/ui/`、`opening/`、`ui/` 等本组制作或 AI 生成后人工修改的图片） | **CC BY 4.0**，全文见 [LICENSES/CC-BY-4.0.txt](LICENSES/CC-BY-4.0.txt) | 署名「水寨夜战制作组」，可再分发与改编 |
-| 第三方字体、第三方素材 | 各自原许可（OFL 1.1 等），见下文与 [LICENSES/](LICENSES/) | 不适用上面的 MIT / CC BY |
+| 第三方字体、第三方素材 | 各自原许可（OFL 1.1 等），见下文与 [LICENSES/](LICENSES/) | 不适用上面的 AGPL / CC BY |
 
 署名方式：`水寨夜战制作组（月挣零、潮汐亚龙、Platelet、A蝶引梅香、GJ、Чэнь Цзяле）`。
 

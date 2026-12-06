@@ -111,6 +111,7 @@ var max_hp := 100.0
 var hp := 100.0
 
 var _cooldown := 0.0
+var _thrust_offset := Vector2.ZERO
 var _moving := false
 var _stepping := false
 var _step_points := PackedVector2Array()
@@ -279,8 +280,8 @@ func _process(delta: float) -> void:
 	if _ship != null:
 		if art_style == "infantry":
 			# 步兵：轻微呼吸感（上下小幅浮动 + 极轻的缩放起伏），不摇摆
-			_ship.position.y = _ship_base_y + sin(_bob_time * 2.1) * 0.03
-			_ship.position.x = 0.0
+			_thrust_offset = _thrust_offset.move_toward(Vector2.ZERO, delta * 2.0)
+			_ship.position = Vector2(0.0, _ship_base_y + sin(_bob_time * 2.1) * 0.03) + _thrust_offset
 			_ship.rotation = 0.0
 			var breathe := 1.0 + sin(_bob_time * 2.1) * 0.012
 			_ship.scale = _ship_base_scale * breathe
@@ -373,7 +374,9 @@ func _effective_attack() -> float:
 
 
 func _effective_range() -> float:
-	return maxf(float(stats.get("range", 0.0)), bonus_range)
+	if unit_type == Type.SENTRY:
+		return bonus_range
+	return float(stats.range)
 
 
 func _find_target():
@@ -383,7 +386,7 @@ func _find_target():
 		if not is_instance_valid(enemy):
 			continue
 		var distance: float = position.distance_to(enemy.position)
-		if distance > best_distance:
+		if distance > best_distance and not is_equal_approx(distance, best_distance):
 			continue
 		if _line_blocked(enemy):
 			continue
@@ -396,6 +399,13 @@ func _fire(target) -> void:
 	_cooldown = stats.interval
 	var angle: float = (target.position - position).angle()
 	var damage: float = _effective_attack() * _damage_multiplier() * morale_mult * game_attack_mult
+	if unit_type == Type.SENTRY:
+		var direction := position.direction_to(target.position)
+		_thrust_offset = direction * 0.22
+		if _ship != null and not is_zero_approx(direction.x):
+			_ship.flip_h = (direction.x > 0.0) != _art_faces_right
+		target.take_damage(damage)
+		return
 	var projectile = PROJECTILE_SCENE.instantiate()
 	if unit_type == Type.ROCKET:
 		projectile.setup_rocket(target, damage, stats.burn_dps, stats.burn_time)

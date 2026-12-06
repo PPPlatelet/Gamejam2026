@@ -142,7 +142,50 @@ func check_land_routes() -> void:
 	check(board.blocked == before, "preview keeps board intact")
 	game.free()
 
+class PracticeTarget extends Node2D:
+	var hits := 0
+	var damage := 0.0
+	var slowed := false
+
+	func take_damage(amount: float) -> void:
+		hits += 1
+		damage += amount
+
+	func apply_slow(_factor: float, _duration: float) -> void:
+		slowed = true
+
+func check_spear(level: int, fps: int) -> void:
+	var game = load("res://scenes/game_level%d.tscn" % level).instantiate()
+	game.skip_story_next = true
+	root.add_child(game)
+	var cell := Vector2i(8, 3)
+	if not game._try_build(cell, 0):
+		check(false, "deploy spear in level %d" % level)
+		game.free()
+		return
+	var unit = game._unit_nodes[cell]
+	var far := PracticeTarget.new()
+	unit.get_parent().add_child(far)
+	far.add_to_group("enemies")
+	far.position = unit.position + Vector2(2.0, 0.0)
+	unit._process(1.0 / fps)
+	check(far.slowed and far.hits == 0, "only slow beyond spear reach")
+	var near := PracticeTarget.new()
+	unit.get_parent().add_child(near)
+	near.add_to_group("enemies")
+	near.position = game.board.cell_center(cell + Vector2i(1, 0))
+	var children: int = unit.get_parent().get_child_count()
+	for frame in 3 * fps:
+		unit._process(1.0 / fps)
+	var damage := 6.0 if level == 2 else 8.0
+	check(near.hits == 3 and is_equal_approx(near.damage, 3 * damage), "spear cadence/damage level %d at %d FPS" % [level, fps])
+	check(far.hits == 0 and unit.get_parent().get_child_count() == children, "single-target melee without shells")
+	game.free()
+
 func _run() -> void:
+	for level in [2, 3]:
+		for fps in [30, 60, 144]:
+			check_spear(level, fps)
 	check_land_routes()
 	for width in [17, 18, 26]:
 		check_width(width)
