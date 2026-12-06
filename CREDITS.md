@@ -18,7 +18,7 @@
 | `fonts/NotoSerifSC-VF.ttf` | Noto Serif SC（思源宋体），Adobe / Google（<https://fonts.google.com/noto/specimen/Noto+Serif+SC>） | SIL Open Font License 1.1，全文见 `fonts/NotoSerifSC-OFL.txt` | 分发时随附 OFL 许可证与版权声明；字体本身不得单独售卖；衍生字体不得使用保留字体名 | 界面、剧情字幕、关卡标题的宋体（可变字体，按 400/500 字重取实例） |
 | `icon.svg` | Godot Engine logo，Copyright 2017 Andrea Calabró | CC BY 4.0（<https://github.com/godotengine/godot/blob/master/LOGO_LICENSE.md>） | 署名 "Godot Engine logo © 2017 Andrea Calabró, CC BY 4.0" | 项目图标（Godot 默认图标） |
 
-剧情章节使用的 20 张图片（art/vn/）和 27 段音效（audio/vn/）来自 WorkBuddy 素材展示。原作者、许可名称与公开再分发条款待核实。团队的 CC BY 4.0 授权仅覆盖团队原创素材。
+剧情中的 27 段音效（`audio/vn/*.mp3`）由团队从 Pixabay 素材库选用。录音沿用各条目的原许可，独立分发原始录音须遵守相应限制。仓库未登记各条目的链接与作者。[Pixabay 许可条款](https://pixabay.com/service/terms/)
 
 ## 二、引擎与第三方代码
 
@@ -59,6 +59,7 @@
   - 战斗音效的合成脚本（`tools/make_sfx.py`，用 numpy 合成炮声/火矢/弓弦）及其输出的 `audio/sfx/*.wav`；
   - 开场插画的临时版本（后续替换为自绘）；
   - 关卡开场的水墨卷轴贴图（2026-11-25，按团队参考片重制，白纸透明化脚本处理；2026-11-26 起开场改为网格/基地淡出，贴图保留未引用）；
+  - 《桥洞里有明天》五章的剧情文字和 20 张章节图片（`art/vn/*.jpg`）；
   - 剧情字幕的数据结构与文案初稿（`scripts/story_lines.gd`）；
   - 开发文档与运行截图；
   - 数值平衡的初版草案。
@@ -73,7 +74,7 @@
 
 ## 六、比赛要求对照
 
-- 原创与素材授权：见第一、三节；剧情图片与剧情音效另见第一节，团队原创素材的范围见第三节。
+- 原创与素材授权：见第一、三节；剧情图片见第四节，剧情音效见第一节，团队原创素材的范围见第三节。
 - AI 辅助声明：见第四节，包含工具、用途、生成内容与人工修改情况。
 - 可运行发行版与启动说明、演示视频、开发者日志：运行说明和开发者日志见 README；运行包在 Releases 提供。
 - 本声明随仓库版本更新；开场插画替换为自绘后需同步更新第三节并移除对应 AI 生成条目。

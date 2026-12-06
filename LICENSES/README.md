@@ -5,7 +5,7 @@
 | 文件 | 对应内容 | 用途 |
 |---|---|---|
 | `AGPL-3.0.txt` | 项目原创代码许可（AGPL-3.0-only，与根目录 `LICENSE` 相同） | `scripts/`、`scenes/`、`shaders/`、`tools/`、`init.lua` |
-| `CC-BY-4.0.txt` | 团队原创非代码资产许可（CC BY 4.0） | `art/`、`audio/`、`opening/`、`ui/` 等自生成或人工修改的图片与音频 |
+| `CC-BY-4.0.txt` | 团队原创非代码资产许可（CC BY 4.0） | 团队制作的图片、`audio/bgm/` 配乐和 `audio/sfx/` 战斗音效 |
 | `NotoSerifSC-OFL.txt` | 思源宋体（Noto Serif SC）SIL OFL 1.1 全文 | `fonts/NotoSerifSC-VF.ttf` |
 | `ZhiMangXing-OFL.txt` | 志莽行书（Zhi Mang Xing）SIL OFL 1.1 全文 | `fonts/ZhiMangXing.ttf` |
 
@@ -13,7 +13,8 @@
 
 - 代码与资产：`水寨夜战制作组（Eloise、潮汐亚龙、Platelet、A蝶引梅香、GJ、Чэнь Цзяле）`
 - 字体：保留上游版权声明，详见对应 OFL 文件
-- 剧情图片与音效：WorkBuddy 素材展示。原作者、许可名称与公开再分发条款待核实，详见根目录 CREDITS.md。
+- 剧情文字及 `art/vn/` 中的 20 张图片由团队使用 AI 生成。
+- `audio/vn/` 中的 27 段剧情音效来自 Pixabay，保留各条目的原许可，排除在项目 AGPL 和团队 CC BY 授权范围外。Pixabay Content License 允许将声音与其他元素结合创作新作品，禁止以独立素材形式分发基本未经改动的录音。[官方条款第 5 节](https://pixabay.com/service/terms/#section-5-content-license)
 
 ## 说明
 
