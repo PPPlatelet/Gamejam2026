@@ -1,6 +1,9 @@
 <a href="https://2026gamejam.osgame.org/"><img src="https://atompie.osgame.org/api/v1/promotions/9/revisions/14/image?file_id=2963" alt="2026 开源游戏开发大赛" width="100%" /></a>
 # 水寨夜战 · Ming Naval Tower Defense
 
+**引擎版本：Godot v4.7**（实际使用 Godot v4.7.2 stable，GDScript / GL Compatibility）
+**兼容平台：Dora SSR v1.10.2**（通过 `GodotNode` 在 Dora 中运行，入口见根目录 `init.lua`）
+
 [![Engine](https://img.shields.io/badge/Engine-Godot%204.7.2%20%2B%20Dora%20SSR%201.10.2-478cbf)](https://godotengine.org/)
 [![Code License](https://img.shields.io/badge/License-AGPL--3.0--only-663399)](LICENSE)
 [![Assets License](https://img.shields.io/badge/Assets-CC%20BY%204.0-d97706)](LICENSES/CC-BY-4.0.txt)
