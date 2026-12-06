@@ -6,10 +6,10 @@ const BACKGROUND := "res://art/cutscenes/intro.png"
 const BASE_ZOOM := 1.04
 
 ## 制作名单与鸣谢（点任意处 / Esc 关闭）。
-const CREDITS_NAMES := ["月挣零", "潮汐亚龙", "Platelet", "A蝶引梅香", "GJ", "Чэнь Цзяле"]
+const CREDITS_NAMES := ["Eloise", "潮汐亚龙", "Platelet", "A蝶引梅香", "GJ", "Чэнь Цзяле"]
 const THANKS := [
 	["林昊天", "指导老师"],
-	["Eloise", "意见指导以及组织建议"],
+	["月挣零", "意见指导以及组织建议"],
 ]
 
 @onready var _bg: TextureRect = %Background

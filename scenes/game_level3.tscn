@@ -63,7 +63,6 @@ removed_cell_ranges = []
 restored_cells = Array[Vector2i]([])
 use_left_staircase = false
 leak_cells = Array[Vector2i]([Vector2i(0, 6), Vector2i(0, 7), Vector2i(1, 7), Vector2i(3, 6), Vector2i(4, 7), Vector2i(5, 8), Vector2i(5, 9)])
-base_hp_cell = Vector2i(2, 8)
 base_cell = Vector2i(0, 6)
 base_cells = Array[Vector2i]([])
 spawn_groups = {

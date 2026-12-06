@@ -52,7 +52,7 @@ func play(key: String) -> void:
 	var outgoing: AudioStreamPlayer = _players[1 - _active]
 	incoming.stream = stream
 	incoming.volume_db = -80.0
-	if AudioServer.get_driver_name() != "Dummy":
+	if DisplayServer.get_name() != "headless":
 		incoming.play()
 	if _tween != null and _tween.is_valid():
 		_tween.kill()

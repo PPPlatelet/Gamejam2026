@@ -1,13 +1,13 @@
 # AI 使用与素材声明（CREDITS）
 
 本文件同时作为比赛要求的《AI 使用与素材声明》，记录本仓库第三方素材、团队素材的来源与授权，以及 AI 工具的使用范围与人工修改情况。
-最后更新：2026-12-05（新增开炮 / 放箭的战斗音效，见第三节）
+最后更新：2026-12-06
 
 ## 〇、制作名单与鸣谢
 
-**制作**：月挣零、潮汐亚龙、Platelet、A蝶引梅香、GJ、Чэнь Цзяле
+**制作**：Eloise、潮汐亚龙、Platelet、A蝶引梅香、GJ、Чэнь Цзяле
 
-**感谢**：林昊天（指导老师）、Eloise（意见指导以及组织建议）
+**感谢**：月挣零（意见指导以及组织建议）、林昊天（指导老师）
 
 
 ## 一、第三方素材
@@ -18,10 +18,12 @@
 | `fonts/NotoSerifSC-VF.ttf` | Noto Serif SC（思源宋体），Adobe / Google（<https://fonts.google.com/noto/specimen/Noto+Serif+SC>） | SIL Open Font License 1.1，全文见 `fonts/NotoSerifSC-OFL.txt` | 分发时随附 OFL 许可证与版权声明；字体本身不得单独售卖；衍生字体不得使用保留字体名 | 界面、剧情字幕、关卡标题的宋体（可变字体，按 400/500 字重取实例） |
 | `icon.svg` | Godot Engine logo，Copyright 2017 Andrea Calabró | CC BY 4.0（<https://github.com/godotengine/godot/blob/master/LOGO_LICENSE.md>） | 署名 "Godot Engine logo © 2017 Andrea Calabró, CC BY 4.0" | 项目图标（Godot 默认图标） |
 
+剧情章节使用的 20 张图片（art/vn/）和 27 段音效（audio/vn/）来自 WorkBuddy 素材展示。原作者、许可名称与公开再分发条款待核实。团队的 CC BY 4.0 授权仅覆盖团队原创素材。
+
 ## 二、引擎与第三方代码
 
 - Godot Engine 4.7，MIT License（<https://godotengine.org/license>）：项目运行依赖，未修改引擎源码。
-- 未引入其他第三方库或插件。`shaders/vignette.gdshader` 与全部 GDScript 为本项目自写。
+- Dora 评审包在 Dora SSR 1.10.2 中通过 GodotNode 加载游戏。运行时由玩家另行安装（<https://github.com/IppClub/Dora-SSR>）。`shaders/vignette.gdshader` 与全部 GDScript 为本项目自写。
 
 ## 三、团队素材
 
@@ -60,20 +62,20 @@
   - 剧情字幕的数据结构与文案初稿（`scripts/story_lines.gd`）；
   - 开发文档与运行截图；
   - 数值平衡的初版草案。
-- 人工完成的部分：需求定义、玩法取舍与验收、地图/海面等美术素材自绘、开场插画的最终自绘版本、数值与手感的实机调整、代码审阅与合并。
+- 人工完成的部分：需求定义、玩法取舍与验收、地图/海面等美术素材自绘、数值与手感的实机调整、代码审阅与合并。
 - 未使用 AI 的内容：`fonts/ZhiMangXing.ttf`、`fonts/NotoSerifSC-VF.ttf`、`icon.svg`（第三方素材）、团队自绘素材（见第三节）。
 
 ## 五、赛前已有内容申报
 
-- 代码与素材：本项目为本届比赛期间从零开发，未使用赛前完成的代码或美术素材。
+- 代码与素材：据团队在 README 中的申报，赛前已有六边形海战原型（三船、字幕、寻路）。赛题公布后重做了关卡结构、数值、寻路预览、剧情与 UI。
 - 开发工具（赛前已有，非作品内容）：Godot Engine 4.7（开源引擎）、DeepSeek Harness 等 AI 辅助工具。
 - 第三方素材（赛前已有）：Zhi Mang Xing 字体、Noto Serif SC（思源宋体）字体、Godot 默认图标，授权见第一节。
 
 ## 六、比赛要求对照
 
-- 原创与素材授权：见第一、三节；除字体与图标外，素材均为团队自绘或 AI 生成。
+- 原创与素材授权：见第一、三节；剧情图片与剧情音效另见第一节，团队原创素材的范围见第三节。
 - AI 辅助声明：见第四节，包含工具、用途、生成内容与人工修改情况。
-- 可运行发行版与启动说明、演示视频、开发者日志：不在本仓库文件内，按比赛要求在提交平台与 B 站另行提供。
+- 可运行发行版与启动说明、演示视频、开发者日志：运行说明和开发者日志见 README；运行包在 Releases 提供。
 - 本声明随仓库版本更新；开场插画替换为自绘后需同步更新第三节并移除对应 AI 生成条目。
 
 ## 剧情试玩素材

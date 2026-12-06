@@ -16,12 +16,18 @@ const ROWS := [
 @onready var _message_label: Label = $Panel/Margin/VBox/Message
 
 var _value_labels := {}
+var morale_objective := false
 
 
 func _ready() -> void:
 	for row in ROWS:
+		var key: String = row[0]
+		var label: String = row[1]
+		if key == "base_hp" and morale_objective:
+			key = "morale_goal"
+			label = "士气 / 通关目标"
 		var name_label := Label.new()
-		name_label.text = row[1]
+		name_label.text = label
 		name_label.add_theme_color_override("font_color", Color(0.16, 0.15, 0.13, 0.62))
 		name_label.add_theme_font_size_override("font_size", 20)
 		_grid.add_child(name_label)
@@ -33,7 +39,7 @@ func _ready() -> void:
 		value_label.add_theme_color_override("font_color", Color(0.16, 0.15, 0.13, 1))
 		value_label.add_theme_font_size_override("font_size", 20)
 		_grid.add_child(value_label)
-		_value_labels[row[0]] = value_label
+		_value_labels[key] = value_label
 
 
 func update_values(values: Dictionary) -> void:

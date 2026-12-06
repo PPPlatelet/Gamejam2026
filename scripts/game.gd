@@ -252,6 +252,7 @@ var _base_hp := 20
 var _is_over := false
 ## 失败后重打时置 true：本局跳过开头的章节剧情（跨场景重载保留）
 static var skip_story_next := false
+static var retry_next := false
 ## true 表示本局是打赢的（失败页/士气崩掉时为 false）
 var victory := false
 var _command := 0.0
@@ -274,7 +275,9 @@ var _place_buttons := {}
 var _supplies_value: Label
 var _command_value: Label
 var _morale_value: Label
-var _morale := 50.0
+var _morale := 50.0:
+	set(value):
+		_morale = clampf(value, 0.0, MORALE_MAX)
 var _center_toast: Label
 var _center_toast_timer := 0.0
 var _pop_timer := 0.0
@@ -349,6 +352,7 @@ func _ready() -> void:
 	_board_view.show_paths = show_paths_by_default
 	_refresh_paths()
 	_stats_panel = STATS_PANEL_SCENE.instantiate()
+	_stats_panel.morale_objective = win_needs_morale
 	add_child(_stats_panel)
 	_stats_panel.hide()
 	get_viewport().size_changed.connect(_fit_board)
@@ -384,10 +388,13 @@ func _ready() -> void:
 ## 开局流程：本关视觉小说 → 教程卡片 → 关卡开场淡入 → 正式开始。
 func _start_flow() -> void:
 	# 失败后重打：跳过开头的章节剧情
-	if skip_story_next:
+	if retry_next or skip_story_next:
+		var retrying := retry_next
+		retry_next = false
 		skip_story_next = false
 		Music.play(_level_music_key())
-		await _play_tutorial()
+		if not retrying:
+			await _play_tutorial()
 		_play_level_intro()
 		return
 	Music.play("story")
@@ -457,8 +464,8 @@ func _play_level_intro() -> void:
 	add_child(layer)
 	var intro = LEVEL_INTRO_SCENE.instantiate()
 	intro.setup(_board_view)
+	intro.finished.connect(_on_level_intro_finished.bind(layer), CONNECT_ONE_SHOT)
 	layer.add_child(intro)
-	intro.finished.connect(_on_level_intro_finished.bind(layer))
 
 
 ## 开场画面结束后：收掉网格，UI（放船按钮 + 资源 + 底部墨条）慢慢淡入。
@@ -740,20 +747,13 @@ func _cell_from_label(text: String) -> Vector2i:
 
 
 func _nearest_spawnable(from: Vector2i) -> Vector2i:
-	for radius in range(0, 10):
-		for row in range(from.y - radius, from.y + radius + 1):
-			for column in range(from.x - radius, from.x + radius + 1):
-				var cell := Vector2i(column, row)
-				if _is_spawnable(cell):
-					return cell
-	# 附近都占满了：全盘找离出生点最近的空格，保证敌人还能进场
+	if _is_spawnable(from):
+		return from
 	var best := Vector2i(-1, -1)
-	var best_distance := 1.0e9
+	var best_distance := INF
 	for cell in board.all_cells():
-		if not _is_spawnable(cell):
-			continue
-		var distance := float(board.hex_distance(from, cell))
-		if distance < best_distance:
+		var distance: int = board.hex_distance(from, cell)
+		if distance < best_distance and _is_spawnable(cell):
 			best_distance = distance
 			best = cell
 	return best
@@ -784,7 +784,7 @@ func _is_spawnable(cell: Vector2i) -> bool:
 		return false
 	if cell == board.base_cell or _is_base_cell(cell):
 		return false
-	if board.is_removed(cell) or board.is_blocked(cell):
+	if board.is_removed(cell) or board.is_blocked(cell) or _unit_nodes.has(cell):
 		return false
 	if allow_full_block:
 		return true
@@ -1032,7 +1032,7 @@ func _on_unit_died(unit) -> void:
 	# 战意波动也随难度放大：船越多，沉一艘掉得越狠
 	loss *= 1.0 + 0.35 * _difficulty_pressure()
 	if morale_enabled:
-		_morale = clampf(_morale + loss / maxf(MORALE_PER_UNIT_LOST, 0.001) * morale_loss_per_unit, 0.0, MORALE_MAX)
+		_morale += loss / maxf(MORALE_PER_UNIT_LOST, 0.001) * morale_loss_per_unit
 	_update_resource_labels()
 	var unit_name: String = unit.stats.name if unit != null and is_instance_valid(unit) else "单位"
 	_toast("%s 被摧毁了" % unit_name)
@@ -1343,7 +1343,9 @@ func _update_resource_labels() -> void:
 	if _command_value != null:
 		_command_value.text = "%d" % floori(_command)
 	if _morale_value != null:
-		if morale_enabled:
+		if win_needs_morale:
+			_morale_value.text = "%d（目标 %d）" % [int(_morale), int(morale_win_threshold)]
+		elif morale_enabled:
 			_morale_value.text = "低" if _morale < 40.0 else ("中" if _morale < 70.0 else "高")
 		else:
 			_morale_value.text = "—"
@@ -1487,7 +1489,7 @@ func _difficulty_pressure() -> float:
 ## 抵达基地的敌人持续攻城：每个敌人每秒造成 BASE_DAMAGE_PER_SECOND 点基地伤害。
 ## 到 pass_seconds（第一关 13:00）援军接防，攻城不再掉血。
 func _update_siege(delta: float) -> void:
-	if _is_over:
+	if _is_over or win_needs_morale:
 		return
 	if _elapsed >= pass_seconds:
 		if not _pass_notified:
@@ -2472,7 +2474,15 @@ func _begin_siege(enemy) -> void:
 	enemy._done = true
 	_reached += 1
 	if morale_enabled and morale_loss_per_reach > 0.0:
-		_morale = clampf(_morale - morale_loss_per_reach, 0.0, MORALE_MAX)
+		_morale -= morale_loss_per_reach
+	if win_needs_morale:
+		_enemies.erase(enemy)
+		_stuck_positions.erase(enemy.get_instance_id())
+		enemy.escape()
+		_update_resource_labels()
+		_center_toast_show("敌人突围，士气 −%d" % int(morale_loss_per_reach), 1.2)
+		_update_stats()
+		return
 	_update_stats()
 	if _elapsed - _last_siege_toast > 3.0:
 		_last_siege_toast = _elapsed
@@ -2565,11 +2575,12 @@ func _update_hp_bar() -> void:
 	_hp_bar.queue_redraw()
 
 
-## 敌人踏上判定格 → 就地停下持续攻城。
+## 敌人踏上判定格：守城关开始攻城，士气关结算突围。
 func _update_leak_cells() -> void:
 	if leak_cells.is_empty():
 		return
-	for enemy in _enemies:
+	for i in range(_enemies.size() - 1, -1, -1):
+		var enemy = _enemies[i]
 		if not is_instance_valid(enemy) or enemy.sieging:
 			continue
 		var cell := board.world_to_cell(enemy.position)
@@ -2583,7 +2594,7 @@ func _on_enemy_died(enemy) -> void:
 	if enemy.counts_as_kill:
 		_kills += 1
 		if morale_enabled:
-			_morale = clampf(_morale + morale_per_kill, 0.0, MORALE_MAX)
+			_morale += morale_per_kill
 		_update_resource_labels()
 	_update_stats()
 
@@ -2895,6 +2906,7 @@ func _refresh_panel() -> void:
 		"command": "%d / %d" % [floori(_command), int(command_max)],
 		"supplies": "%d / %d" % [floori(_supplies), int(supplies_max)],
 		"base_hp": "%d / %d" % [_base_hp, base_max_hp],
+		"morale_goal": "%d / %d" % [int(_morale), int(morale_win_threshold)],
 		"enemies": str(_enemies.size()),
 		"units": str(_unit_nodes.size()),
 		"kills": str(_kills),
@@ -3022,8 +3034,9 @@ func _fade_to_menu() -> void:
 
 func _on_retry_requested() -> void:
 	get_tree().paused = false
-	skip_story_next = true
-	get_tree().reload_current_scene()
+	retry_next = true
+	if get_tree().reload_current_scene() != OK:
+		retry_next = false
 
 
 func _on_menu_requested() -> void:
@@ -3037,8 +3050,7 @@ func _toast(message: String) -> void:
 	_last_message = message
 
 
-## 打开视觉小说：顶部蓝色「剧情 (V)」按钮和 V 键都走这里。
-## VN 是全局单例（见 scripts/vn_manager.gd），所以任何场景、任何时刻都能这样调。
+## 战斗中按 V 重读本关正式章节，沿用战役播放器。
 func _open_vn() -> void:
 	VN.open_file(VN.chapter_path(_level_chapter()), {"auto_advance": false, "read_on_entry": true})
 
