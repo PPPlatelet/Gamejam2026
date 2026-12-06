@@ -259,7 +259,8 @@ func setup(points: PackedVector2Array, cells_per_second: float) -> void:
 	position = _points[0]
 	if _points.size() > 1:
 		_index = 1
-		_sprite.flip_h = (_points[1] - _points[0]).x < 0.0
+		if _sprite != null:
+			_sprite.flip_h = (_points[1] - _points[0]).x < 0.0
 	else:
 		_arrive()
 
@@ -279,12 +280,12 @@ func follow_cells(cells: Array[Vector2i], board: HexBoardClass) -> void:
 
 ## 给路线加一点左右偏移，让每个敌人的走线不完全重合。
 func _with_jitter(points: PackedVector2Array) -> PackedVector2Array:
-	if _jitter == 0.0 or points.is_empty():
+	if _jitter == 0.0 or points.size() < 2:
 		return points
 	var result := points.duplicate()
 	for i in result.size():
 		var tangent: Vector2
-		if i == 0 and result.size() > 1:
+		if i == 0:
 			tangent = result[1] - result[0]
 		elif i == result.size() - 1:
 			tangent = result[i] - result[i - 1]

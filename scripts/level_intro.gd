@@ -37,6 +37,11 @@ func _ready() -> void:
 	_veil.modulate.a = 1.0
 	add_child(_veil)
 
+	var watchdog := Timer.new()
+	watchdog.one_shot = true
+	add_child(watchdog)
+	watchdog.timeout.connect(_emit_finished)
+	watchdog.start(12.0)
 	_play()
 
 

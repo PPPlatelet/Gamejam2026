@@ -18,7 +18,9 @@ func _initialize() -> void:
 	_expect(story.pages[2].color_key == "white", "第 3 页是白色")
 
 	var packed: PackedScene = load("res://scenes/game.tscn")
-	root.add_child(packed.instantiate())
+	var battle = packed.instantiate()
+	battle.sandbox_mode = true
+	root.add_child(battle)
 	for i in 5:
 		await process_frame
 
@@ -33,15 +35,14 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(vn.storage.directory)
 
 	# 游戏里的 V 键入口
+	_expect(not vn.is_open, "按 V 前无剧情播放")
 	var key := InputEventKey.new()
 	key.keycode = KEY_V
 	key.pressed = true
 	Input.parse_input_event(key)
 	for i in 3:
 		await process_frame
-	_expect(vn.is_open, "V 键能打开小说")
-	vn.close()
-	await create_timer(0.4).timeout
+	_expect(not vn.is_open and not paused, "战斗中按 V 不打断对局")
 
 	_expect(vn.open_file("res://vn/first_level.json", {
 		"pause": false,

@@ -17,6 +17,7 @@ var _info: Label
 var _keys := {}
 var _latched := false
 var _speed_index := 0
+var _speed_button: Button
 
 
 func _ready() -> void:
@@ -113,9 +114,9 @@ func _build() -> void:
 	var row5 := HBoxContainer.new()
 	row5.add_theme_constant_override("separation", 6)
 	box.add_child(row5)
-	var speed := _make_button("时间 ×1")
-	speed.pressed.connect(_cycle_speed.bind(speed))
-	row5.add_child(speed)
+	_speed_button = _make_button("时间 ×1")
+	_speed_button.pressed.connect(_cycle_speed)
+	row5.add_child(_speed_button)
 	var spawn := _make_button("刷怪")
 	spawn.pressed.connect(_spawn_enemy)
 	row5.add_child(spawn)
@@ -198,8 +199,7 @@ func _process(_delta: float) -> void:
 
 func _toggle() -> void:
 	visible = not visible
-	if visible:
-		Engine.time_scale = 1.0
+	_set_speed(0)
 
 
 func _current_game():
@@ -213,7 +213,7 @@ func _current_game():
 
 func _jump_level(index: int) -> void:
 	get_tree().paused = false
-	Engine.time_scale = 1.0
+	_set_speed(0)
 	get_tree().change_scene_to_file(str(LEVELS[index][1]))
 
 
@@ -261,10 +261,14 @@ func _add_command() -> void:
 		game._command = minf(game._command + 50.0, game.command_max)
 
 
-func _cycle_speed(button: Button) -> void:
-	_speed_index = (_speed_index + 1) % SPEEDS.size()
+func _cycle_speed() -> void:
+	_set_speed((_speed_index + 1) % SPEEDS.size())
+
+
+func _set_speed(index: int) -> void:
+	_speed_index = index
 	Engine.time_scale = SPEEDS[_speed_index]
-	button.text = "时间 ×%d" % int(Engine.time_scale)
+	_speed_button.text = "时间 ×%d" % int(Engine.time_scale)
 
 
 func _spawn_enemy() -> void:
@@ -275,5 +279,5 @@ func _spawn_enemy() -> void:
 
 func _goto_menu() -> void:
 	get_tree().paused = false
-	Engine.time_scale = 1.0
+	_set_speed(0)
 	get_tree().change_scene_to_file(MENU)

@@ -65,7 +65,7 @@ func _ready() -> void:
 
 ## 播放一个音效。offset_db 用来区分“自己的炮”和“远处的炮”。
 func play(kind: String, offset_db := 0.0) -> void:
-	if _muted or AudioServer.get_driver_name() == "Dummy":
+	if _muted or DisplayServer.get_name() == "headless":
 		return
 	var variants := _variants(kind)
 	if variants.is_empty():

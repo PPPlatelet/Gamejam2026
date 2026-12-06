@@ -319,7 +319,7 @@ func _enter_page(index: int) -> void:
 	var sound: String = _story.pages[index].sfx
 	if not sound.is_empty() and ResourceLoader.exists(sound, "AudioStream"):
 		_page_audio.stream = load(sound) as AudioStream
-		if AudioServer.get_driver_name() != "Dummy":
+		if DisplayServer.get_name() != "headless":
 			_page_audio.play()
 	if _continuous or _read_on_entry:
 		_start_typing()

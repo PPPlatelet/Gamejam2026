@@ -182,7 +182,72 @@ func check_spear(level: int, fps: int) -> void:
 	check(far.hits == 0 and unit.get_parent().get_child_count() == children, "single-target melee without shells")
 	game.free()
 
+func check_release_edges() -> void:
+	var retry = load("res://scenes/game.tscn").instantiate()
+	retry.retry_next = true
+	root.add_child(retry)
+	check(not retry.tutorial_lines.is_empty() and retry.find_child("Tutorial", true, false) == null, "retry bypasses configured tutorial")
+	var intro = retry.find_child("LevelIntro", true, false)
+	check(intro != null, "retry starts level introduction")
+	if intro != null:
+		intro._tween.kill()
+		for frame in 900:
+			if not retry._intro_playing:
+				break
+			await process_frame
+		check(not retry._intro_playing, "watchdog restores battle after stalled intro")
+	retry.free()
+	var game = battle(18)
+	for cell in game.board.spawn_cells:
+		game.board.block(cell, "unit")
+	game._spawn_enemy(0)
+	check(game._enemies.is_empty(), "fully occupied entrances skip this spawn")
+	var open_entry: Vector2i = game.board.spawn_cells.back()
+	game.board.unblock(open_entry)
+	game._spawn_enemy(0, game.board.spawn_cells.front())
+	check(game._enemies.size() == 1, "blocked entry redirects to an open entrance")
+	if not game._enemies.is_empty():
+		check(game.board.world_to_cell(game._enemies[0]._points[1]) == open_entry, "uses registered entry")
+	game.free()
+
+	game = load("res://scenes/game_level3.tscn").instantiate()
+	game.retry_next = true
+	root.add_child(game)
+	check(game._hp_bar == null, "morale objective omits dock health bar")
+	game._morale = 200
+	check(game._morale == 100, "morale upper bound")
+	game._morale = -20
+	check(game._morale == 0, "morale lower bound")
+	game._morale = 60
+	for i in 2:
+		game._spawn_enemy(0)
+		game._enemies.back().position = game.board.cell_center(game.board.base_cell)
+	game._update_leak_cells()
+	game._update_leak_cells()
+	check(game._reached == 2 and game._morale == 36 and game._enemies.size() == 2 and game._kills == 0, "two simultaneous leaks each cost morale once")
+	var hp_before: int = game._base_hp
+	game._update_siege(10.0)
+	check(game._base_hp < hp_before, "third level attackers keep damaging the base")
+	game._stats_panel.show()
+	game._refresh_panel()
+	check(game._stats_panel._value_labels["morale_goal"].text == "36 / 55", "stats show current morale and target")
+	game.free()
+
+	var enemy = load("res://scripts/enemy.gd").new()
+	enemy.setup(PackedVector2Array([Vector2.ONE]), 1.0)
+	check(enemy._done and enemy.position == Vector2.ONE, "single-point route before ready")
+	enemy.free()
+	var dev = root.get_node("Dev")
+	dev._toggle()
+	dev._cycle_speed()
+	dev._cycle_speed()
+	check(Engine.time_scale == 10, "debug speed reaches x10")
+	dev._toggle()
+	check(Engine.time_scale == 1 and dev._speed_button.text == "时间 ×1", "closing resets speed and control")
+
+
 func _run() -> void:
+	await check_release_edges()
 	for level in [2, 3]:
 		for fps in [30, 60, 144]:
 			check_spear(level, fps)

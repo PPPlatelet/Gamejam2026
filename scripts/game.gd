@@ -252,6 +252,7 @@ var _base_hp := 20
 var _is_over := false
 ## 失败后重打时置 true：本局跳过开头的章节剧情（跨场景重载保留）
 static var skip_story_next := false
+static var retry_next := false
 ## true 表示本局是打赢的（失败页/士气崩掉时为 false）
 var victory := false
 var _command := 0.0
@@ -274,7 +275,9 @@ var _place_buttons := {}
 var _supplies_value: Label
 var _command_value: Label
 var _morale_value: Label
-var _morale := 50.0
+var _morale := 50.0:
+	set(value):
+		_morale = clampf(value, 0.0, MORALE_MAX)
 var _center_toast: Label
 var _center_toast_timer := 0.0
 var _pop_timer := 0.0
@@ -349,6 +352,7 @@ func _ready() -> void:
 	_board_view.show_paths = show_paths_by_default
 	_refresh_paths()
 	_stats_panel = STATS_PANEL_SCENE.instantiate()
+	_stats_panel.morale_objective = win_needs_morale
 	add_child(_stats_panel)
 	_stats_panel.hide()
 	get_viewport().size_changed.connect(_fit_board)
@@ -384,10 +388,13 @@ func _ready() -> void:
 ## 开局流程：本关视觉小说 → 教程卡片 → 关卡开场淡入 → 正式开始。
 func _start_flow() -> void:
 	# 失败后重打：跳过开头的章节剧情
-	if skip_story_next:
+	if retry_next or skip_story_next:
+		var retrying := retry_next
+		retry_next = false
 		skip_story_next = false
 		Music.play(_level_music_key())
-		await _play_tutorial()
+		if not retrying:
+			await _play_tutorial()
 		_play_level_intro()
 		return
 	Music.play("story")
@@ -457,8 +464,8 @@ func _play_level_intro() -> void:
 	add_child(layer)
 	var intro = LEVEL_INTRO_SCENE.instantiate()
 	intro.setup(_board_view)
+	intro.finished.connect(_on_level_intro_finished.bind(layer), CONNECT_ONE_SHOT)
 	layer.add_child(intro)
-	intro.finished.connect(_on_level_intro_finished.bind(layer))
 
 
 ## 开场画面结束后：收掉网格，UI（放船按钮 + 资源 + 底部墨条）慢慢淡入。
@@ -654,8 +661,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				_board_view.show_numbers = not _board_view.show_numbers
 				_board_view.queue_redraw()
 				_toast("格子编号：" + ("开" if _board_view.show_numbers else "关"))
-			KEY_V:
-				_open_vn()
 			KEY_L:
 				if OS.is_debug_build():
 					_spawn_enemy()
@@ -704,7 +709,7 @@ func _resolve_spawn_cells() -> void:
 	board.spawn_cells = cells
 
 
-## 读一波的出生格；没写或不可用就就近换一个。
+## 读一波的出生格；缺省使用关卡入口。
 func _spawn_cell_from_data(wave: Dictionary) -> Vector2i:
 	var data = wave.get("cell", null)
 	var cell := spawn_cell
@@ -715,9 +720,7 @@ func _spawn_cell_from_data(wave: Dictionary) -> Vector2i:
 			cell = parsed
 	elif data is Array and data.size() >= 2:
 		cell = Vector2i(int(data[0]), int(data[1]))
-	if _is_spawnable(cell):
-		return cell
-	return _nearest_spawnable(cell)
+	return cell
 
 
 ## 把 "N4" 这样的格子编号转成坐标：列用 A~R，行从 1 开始（和 H 键显示的编号一致）。
@@ -740,20 +743,13 @@ func _cell_from_label(text: String) -> Vector2i:
 
 
 func _nearest_spawnable(from: Vector2i) -> Vector2i:
-	for radius in range(0, 10):
-		for row in range(from.y - radius, from.y + radius + 1):
-			for column in range(from.x - radius, from.x + radius + 1):
-				var cell := Vector2i(column, row)
-				if _is_spawnable(cell):
-					return cell
-	# 附近都占满了：全盘找离出生点最近的空格，保证敌人还能进场
+	if _is_spawnable(from):
+		return from
 	var best := Vector2i(-1, -1)
-	var best_distance := 1.0e9
+	var best_distance := INF
 	for cell in board.all_cells():
-		if not _is_spawnable(cell):
-			continue
-		var distance := float(board.hex_distance(from, cell))
-		if distance < best_distance:
+		var distance: int = board.hex_distance(from, cell)
+		if distance < best_distance and _is_spawnable(cell):
 			best_distance = distance
 			best = cell
 	return best
@@ -784,7 +780,7 @@ func _is_spawnable(cell: Vector2i) -> bool:
 		return false
 	if cell == board.base_cell or _is_base_cell(cell):
 		return false
-	if board.is_removed(cell) or board.is_blocked(cell):
+	if board.is_removed(cell) or board.is_blocked(cell) or _unit_nodes.has(cell):
 		return false
 	if allow_full_block:
 		return true
@@ -1032,7 +1028,7 @@ func _on_unit_died(unit) -> void:
 	# 战意波动也随难度放大：船越多，沉一艘掉得越狠
 	loss *= 1.0 + 0.35 * _difficulty_pressure()
 	if morale_enabled:
-		_morale = clampf(_morale + loss / maxf(MORALE_PER_UNIT_LOST, 0.001) * morale_loss_per_unit, 0.0, MORALE_MAX)
+		_morale += loss / maxf(MORALE_PER_UNIT_LOST, 0.001) * morale_loss_per_unit
 	_update_resource_labels()
 	var unit_name: String = unit.stats.name if unit != null and is_instance_valid(unit) else "单位"
 	_toast("%s 被摧毁了" % unit_name)
@@ -1343,7 +1339,9 @@ func _update_resource_labels() -> void:
 	if _command_value != null:
 		_command_value.text = "%d" % floori(_command)
 	if _morale_value != null:
-		if morale_enabled:
+		if win_needs_morale:
+			_morale_value.text = "%d（目标 %d）" % [int(_morale), int(morale_win_threshold)]
+		elif morale_enabled:
 			_morale_value.text = "低" if _morale < 40.0 else ("中" if _morale < 70.0 else "高")
 		else:
 			_morale_value.text = "—"
@@ -2199,8 +2197,7 @@ func _maintain_population(delta: float) -> void:
 	_pop_timer = _pop_interval_now
 	if spawn_groups.is_empty():
 		# 没有分方向的关卡：直接从一个出生点出怪
-		var fallback := _nearest_spawnable(spawn_cell)
-		_spawn_enemy(_pick_enemy_type(), fallback, "")
+		_spawn_enemy(_pick_enemy_type(), spawn_cell, "")
 		return
 	var counts := _spawn_group_counts()
 	var total := 0
@@ -2229,8 +2226,6 @@ func _maintain_population(delta: float) -> void:
 	var cells: Array = spawn_groups[pick]
 	var label := str(cells[_rng.randi_range(0, cells.size() - 1)])
 	var cell := _cell_from_label(label)
-	if not _is_spawnable(cell):
-		cell = _nearest_spawnable(cell)
 	_spawn_enemy(_pick_enemy_type(), cell, pick)
 
 
@@ -2332,12 +2327,14 @@ func _spawn_enemy(type := -1, from_cell := Vector2i(-1, -1), group := "") -> voi
 	if type < 0:
 		type = _random_enemy_type()
 	var spawn := from_cell
-	if spawn == Vector2i(-1, -1):
-		spawn = board.spawn_cells[0]
-	if not _is_spawnable(spawn):
-		spawn = _nearest_spawnable(spawn)
-		if spawn == Vector2i(-1, -1):
+	if not board.spawn_cells.has(spawn) or not _is_spawnable(spawn):
+		var open_cells: Array[Vector2i] = []
+		for cell in board.spawn_cells:
+			if _is_spawnable(cell):
+				open_cells.append(cell)
+		if open_cells.is_empty():
 			return
+		spawn = open_cells[_rng.randi_range(0, open_cells.size() - 1)]
 	var waypoint := Vector2i(-1, -1)
 	if random_waypoint and _rng.randf() < 0.45:
 		waypoint = _pick_waypoint(spawn)
@@ -2472,7 +2469,7 @@ func _begin_siege(enemy) -> void:
 	enemy._done = true
 	_reached += 1
 	if morale_enabled and morale_loss_per_reach > 0.0:
-		_morale = clampf(_morale - morale_loss_per_reach, 0.0, MORALE_MAX)
+		_morale -= morale_loss_per_reach
 	_update_stats()
 	if _elapsed - _last_siege_toast > 3.0:
 		_last_siege_toast = _elapsed
@@ -2544,7 +2541,7 @@ func _route_goal(from_cell: Vector2i) -> Vector2i:
 
 ## 浮空基地血条：没有水寨贴图的关卡用，受击后或血量低于一半才亮。
 func _build_hp_bar() -> void:
-	if base_hp_cell == Vector2i(-1, -1):
+	if win_needs_morale or base_hp_cell == Vector2i(-1, -1):
 		return
 	var script := load("res://scripts/hp_float_bar.gd")
 	_hp_bar = script.new()
@@ -2565,11 +2562,12 @@ func _update_hp_bar() -> void:
 	_hp_bar.queue_redraw()
 
 
-## 敌人踏上判定格 → 就地停下持续攻城。
+## 敌人踏上判定格：开始攻城并结算士气损失。
 func _update_leak_cells() -> void:
 	if leak_cells.is_empty():
 		return
-	for enemy in _enemies:
+	for i in range(_enemies.size() - 1, -1, -1):
+		var enemy = _enemies[i]
 		if not is_instance_valid(enemy) or enemy.sieging:
 			continue
 		var cell := board.world_to_cell(enemy.position)
@@ -2583,7 +2581,7 @@ func _on_enemy_died(enemy) -> void:
 	if enemy.counts_as_kill:
 		_kills += 1
 		if morale_enabled:
-			_morale = clampf(_morale + morale_per_kill, 0.0, MORALE_MAX)
+			_morale += morale_per_kill
 		_update_resource_labels()
 	_update_stats()
 
@@ -2895,6 +2893,7 @@ func _refresh_panel() -> void:
 		"command": "%d / %d" % [floori(_command), int(command_max)],
 		"supplies": "%d / %d" % [floori(_supplies), int(supplies_max)],
 		"base_hp": "%d / %d" % [_base_hp, base_max_hp],
+		"morale_goal": "%d / %d" % [int(_morale), int(morale_win_threshold)],
 		"enemies": str(_enemies.size()),
 		"units": str(_unit_nodes.size()),
 		"kills": str(_kills),
@@ -3022,8 +3021,9 @@ func _fade_to_menu() -> void:
 
 func _on_retry_requested() -> void:
 	get_tree().paused = false
-	skip_story_next = true
-	get_tree().reload_current_scene()
+	retry_next = true
+	if get_tree().reload_current_scene() != OK:
+		retry_next = false
 
 
 func _on_menu_requested() -> void:
@@ -3035,12 +3035,6 @@ func _on_menu_requested() -> void:
 ## 现在没有常驻 UI，提示信息存起来，按 J 打开面板时显示在「提示」一栏。
 func _toast(message: String) -> void:
 	_last_message = message
-
-
-## 打开视觉小说：顶部蓝色「剧情 (V)」按钮和 V 键都走这里。
-## VN 是全局单例（见 scripts/vn_manager.gd），所以任何场景、任何时刻都能这样调。
-func _open_vn() -> void:
-	VN.open_file(VN.chapter_path(_level_chapter()), {"auto_advance": false, "read_on_entry": true})
 
 
 func _toggle_fullscreen() -> void:
