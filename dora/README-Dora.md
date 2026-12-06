@@ -6,4 +6,4 @@
 
 入口通过 GodotNode 加载同目录下的 `ShuiZhaiYeZhan.pck`。若 Dora 报告 GPU 后端不支持 GodotNode，可从同一发行版下载 Windows x64 包。
 
-项目原创代码采用 AGPL-3.0-only。源码与素材许可见 [GitHub](https://github.com/PPPlatelet/Gamejam2026/tree/v1.0.1) 或 [AtomGit](https://atomgit.com/PPPlatelet/Gamejam2026/tree/v1.0.1)。
+项目原创代码采用 AGPL-3.0-only。源码与素材许可见 [GitHub](https://github.com/PPPlatelet/Gamejam2026/tree/v1.0.2) 或 [AtomGit](https://atomgit.com/PPPlatelet/Gamejam2026/tree/v1.0.2)。

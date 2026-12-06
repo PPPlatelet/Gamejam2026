@@ -661,8 +661,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				_board_view.show_numbers = not _board_view.show_numbers
 				_board_view.queue_redraw()
 				_toast("格子编号：" + ("开" if _board_view.show_numbers else "关"))
-			KEY_V:
-				_open_vn()
 			KEY_L:
 				if OS.is_debug_build():
 					_spawn_enemy()
@@ -711,7 +709,7 @@ func _resolve_spawn_cells() -> void:
 	board.spawn_cells = cells
 
 
-## 读一波的出生格；没写或不可用就就近换一个。
+## 读一波的出生格；缺省使用关卡入口。
 func _spawn_cell_from_data(wave: Dictionary) -> Vector2i:
 	var data = wave.get("cell", null)
 	var cell := spawn_cell
@@ -722,9 +720,7 @@ func _spawn_cell_from_data(wave: Dictionary) -> Vector2i:
 			cell = parsed
 	elif data is Array and data.size() >= 2:
 		cell = Vector2i(int(data[0]), int(data[1]))
-	if _is_spawnable(cell):
-		return cell
-	return _nearest_spawnable(cell)
+	return cell
 
 
 ## 把 "N4" 这样的格子编号转成坐标：列用 A~R，行从 1 开始（和 H 键显示的编号一致）。
@@ -1489,7 +1485,7 @@ func _difficulty_pressure() -> float:
 ## 抵达基地的敌人持续攻城：每个敌人每秒造成 BASE_DAMAGE_PER_SECOND 点基地伤害。
 ## 到 pass_seconds（第一关 13:00）援军接防，攻城不再掉血。
 func _update_siege(delta: float) -> void:
-	if _is_over or win_needs_morale:
+	if _is_over:
 		return
 	if _elapsed >= pass_seconds:
 		if not _pass_notified:
@@ -2201,8 +2197,7 @@ func _maintain_population(delta: float) -> void:
 	_pop_timer = _pop_interval_now
 	if spawn_groups.is_empty():
 		# 没有分方向的关卡：直接从一个出生点出怪
-		var fallback := _nearest_spawnable(spawn_cell)
-		_spawn_enemy(_pick_enemy_type(), fallback, "")
+		_spawn_enemy(_pick_enemy_type(), spawn_cell, "")
 		return
 	var counts := _spawn_group_counts()
 	var total := 0
@@ -2231,8 +2226,6 @@ func _maintain_population(delta: float) -> void:
 	var cells: Array = spawn_groups[pick]
 	var label := str(cells[_rng.randi_range(0, cells.size() - 1)])
 	var cell := _cell_from_label(label)
-	if not _is_spawnable(cell):
-		cell = _nearest_spawnable(cell)
 	_spawn_enemy(_pick_enemy_type(), cell, pick)
 
 
@@ -2334,12 +2327,14 @@ func _spawn_enemy(type := -1, from_cell := Vector2i(-1, -1), group := "") -> voi
 	if type < 0:
 		type = _random_enemy_type()
 	var spawn := from_cell
-	if spawn == Vector2i(-1, -1):
-		spawn = board.spawn_cells[0]
-	if not _is_spawnable(spawn):
-		spawn = _nearest_spawnable(spawn)
-		if spawn == Vector2i(-1, -1):
+	if not board.spawn_cells.has(spawn) or not _is_spawnable(spawn):
+		var open_cells: Array[Vector2i] = []
+		for cell in board.spawn_cells:
+			if _is_spawnable(cell):
+				open_cells.append(cell)
+		if open_cells.is_empty():
 			return
+		spawn = open_cells[_rng.randi_range(0, open_cells.size() - 1)]
 	var waypoint := Vector2i(-1, -1)
 	if random_waypoint and _rng.randf() < 0.45:
 		waypoint = _pick_waypoint(spawn)
@@ -2475,14 +2470,6 @@ func _begin_siege(enemy) -> void:
 	_reached += 1
 	if morale_enabled and morale_loss_per_reach > 0.0:
 		_morale -= morale_loss_per_reach
-	if win_needs_morale:
-		_enemies.erase(enemy)
-		_stuck_positions.erase(enemy.get_instance_id())
-		enemy.escape()
-		_update_resource_labels()
-		_center_toast_show("敌人突围，士气 −%d" % int(morale_loss_per_reach), 1.2)
-		_update_stats()
-		return
 	_update_stats()
 	if _elapsed - _last_siege_toast > 3.0:
 		_last_siege_toast = _elapsed
@@ -2554,7 +2541,7 @@ func _route_goal(from_cell: Vector2i) -> Vector2i:
 
 ## 浮空基地血条：没有水寨贴图的关卡用，受击后或血量低于一半才亮。
 func _build_hp_bar() -> void:
-	if base_hp_cell == Vector2i(-1, -1):
+	if win_needs_morale or base_hp_cell == Vector2i(-1, -1):
 		return
 	var script := load("res://scripts/hp_float_bar.gd")
 	_hp_bar = script.new()
@@ -2575,7 +2562,7 @@ func _update_hp_bar() -> void:
 	_hp_bar.queue_redraw()
 
 
-## 敌人踏上判定格：守城关开始攻城，士气关结算突围。
+## 敌人踏上判定格：开始攻城并结算士气损失。
 func _update_leak_cells() -> void:
 	if leak_cells.is_empty():
 		return
@@ -3048,11 +3035,6 @@ func _on_menu_requested() -> void:
 ## 现在没有常驻 UI，提示信息存起来，按 J 打开面板时显示在「提示」一栏。
 func _toast(message: String) -> void:
 	_last_message = message
-
-
-## 战斗中按 V 重读本关正式章节，沿用战役播放器。
-func _open_vn() -> void:
-	VN.open_file(VN.chapter_path(_level_chapter()), {"auto_advance": false, "read_on_entry": true})
 
 
 func _toggle_fullscreen() -> void:

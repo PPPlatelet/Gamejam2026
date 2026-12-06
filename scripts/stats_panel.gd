@@ -20,12 +20,12 @@ var morale_objective := false
 
 
 func _ready() -> void:
-	for row in ROWS:
+	var rows := ROWS.duplicate()
+	if morale_objective:
+		rows.append(["morale_goal", "士气 / 通关目标"])
+	for row in rows:
 		var key: String = row[0]
 		var label: String = row[1]
-		if key == "base_hp" and morale_objective:
-			key = "morale_goal"
-			label = "士气 / 通关目标"
 		var name_label := Label.new()
 		name_label.text = label
 		name_label.add_theme_color_override("font_color", Color(0.16, 0.15, 0.13, 0.62))

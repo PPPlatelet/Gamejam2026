@@ -201,14 +201,13 @@ func check_release_edges() -> void:
 	for cell in game.board.spawn_cells:
 		game.board.block(cell, "unit")
 	game._spawn_enemy(0)
-	check(game._enemies.size() == 1, "all entries blocked: use nearest playable cell")
+	check(game._enemies.is_empty(), "fully occupied entrances skip this spawn")
+	var open_entry: Vector2i = game.board.spawn_cells.back()
+	game.board.unblock(open_entry)
+	game._spawn_enemy(0, game.board.spawn_cells.front())
+	check(game._enemies.size() == 1, "blocked entry redirects to an open entrance")
 	if not game._enemies.is_empty():
-		var entry = game.board.world_to_cell(game._enemies[0]._points[1])
-		check(game._is_spawnable(entry), "fallback entry is open")
-	for cell in game.board.all_cells():
-		game.board.block(cell, "unit")
-	game._spawn_enemy(0)
-	check(game._enemies.size() == 1, "fully blocked board skips spawn")
+		check(game.board.world_to_cell(game._enemies[0]._points[1]) == open_entry, "uses registered entry")
 	game.free()
 
 	game = load("res://scenes/game_level3.tscn").instantiate()
@@ -225,7 +224,10 @@ func check_release_edges() -> void:
 		game._enemies.back().position = game.board.cell_center(game.board.base_cell)
 	game._update_leak_cells()
 	game._update_leak_cells()
-	check(game._reached == 2 and game._morale == 36 and game._enemies.is_empty() and game._kills == 0, "two simultaneous leaks each cost morale once")
+	check(game._reached == 2 and game._morale == 36 and game._enemies.size() == 2 and game._kills == 0, "two simultaneous leaks each cost morale once")
+	var hp_before: int = game._base_hp
+	game._update_siege(10.0)
+	check(game._base_hp < hp_before, "third level attackers keep damaging the base")
 	game._stats_panel.show()
 	game._refresh_panel()
 	check(game._stats_panel._value_labels["morale_goal"].text == "36 / 55", "stats show current morale and target")

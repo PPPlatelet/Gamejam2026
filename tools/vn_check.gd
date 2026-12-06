@@ -42,10 +42,7 @@ func _initialize() -> void:
 	Input.parse_input_event(key)
 	for i in 3:
 		await process_frame
-	_expect(vn.is_open, "V 键能打开小说")
-	_expect(vn._layer._story.source_path == vn.chapter_path("ch1"), "V 键打开本关正式章节")
-	vn.close()
-	await create_timer(0.4).timeout
+	_expect(not vn.is_open and not paused, "战斗中按 V 不打断对局")
 
 	_expect(vn.open_file("res://vn/first_level.json", {
 		"pause": false,

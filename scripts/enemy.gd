@@ -599,15 +599,6 @@ func resume_route(cells: Array[Vector2i], board: HexBoardClass) -> void:
 	follow_cells(cells, board)
 
 
-## 突围不计击杀。屏蔽同帧仍在飞行的弹丸和死亡特效。
-func escape() -> void:
-	_dead = true
-	_done = true
-	remove_from_group("enemies")
-	set_process(false)
-	queue_free()
-
-
 func _die() -> void:
 	if _dead:
 		return
