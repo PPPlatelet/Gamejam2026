@@ -258,7 +258,8 @@ func setup(points: PackedVector2Array, cells_per_second: float) -> void:
 	position = _points[0]
 	if _points.size() > 1:
 		_index = 1
-		_sprite.flip_h = (_points[1] - _points[0]).x < 0.0
+		if _sprite != null:
+			_sprite.flip_h = (_points[1] - _points[0]).x < 0.0
 	else:
 		_arrive()
 

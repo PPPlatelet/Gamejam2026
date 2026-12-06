@@ -391,11 +391,10 @@ func _ready() -> void:
 
 ## 开局流程：本关视觉小说 → 教程卡片 → 关卡开场淡入 → 正式开始。
 func _start_flow() -> void:
-	# 失败后重打：跳过开头的章节剧情
+	# 失败后重打：跳过开头的章节剧情与教程，直接进开场
 	if skip_story_next:
 		skip_story_next = false
 		Music.play(_level_music_key())
-		await _play_tutorial()
 		_play_level_intro()
 		return
 	Music.play("story")
@@ -474,6 +473,16 @@ func _play_level_intro() -> void:
 	intro.setup(_board_view)
 	layer.add_child(intro)
 	intro.finished.connect(_on_level_intro_finished.bind(layer))
+	# 兜底：开场动画若因异常没发 finished，12 秒后强制放行，避免永久卡在 _intro_playing
+	_watchdog_intro(layer)
+
+
+func _watchdog_intro(layer: CanvasLayer) -> void:
+	await get_tree().create_timer(12.0).timeout
+	if not is_instance_valid(self) or not _intro_playing:
+		return
+	if is_instance_valid(layer):
+		_on_level_intro_finished(layer)
 
 
 ## 开场画面结束后：收掉网格，UI（放船按钮 + 资源 + 底部墨条）慢慢淡入。
@@ -520,6 +529,8 @@ func _process(delta: float) -> void:
 	_apply_morale()
 	_apply_morale_regen(delta)
 	_apply_morale_drift(delta)
+	# 兜底钳制：任何路径改到士气都不该越出 0~100
+	_morale = clampf(_morale, 0.0, MORALE_MAX)
 	if not sandbox_mode:
 		_update_leak_cells()
 		_update_siege(delta)

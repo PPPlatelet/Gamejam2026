@@ -45,7 +45,9 @@ func play(key: String) -> void:
 		pages = chapter.get("pages", [])
 		title = str(chapter.get("title", ""))
 	else:
+		# 片段缺失时也要结束，否则调用方 await finished 会永远卡住
 		push_warning("cutscene: 没有片段 " + key)
+		finish.call_deferred()
 		return
 	_title.text = title
 	if image != "":
